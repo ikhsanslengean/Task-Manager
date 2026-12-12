@@ -100,7 +100,7 @@ Tanpa `VITE_API_URL`, web jalan dalam **mode demo** (data contoh di localStorage
 
 ### Fase 5: deploy otomatis
 
-- **Vercel**: import repo → Root Directory `web` → env `VITE_API_URL`.
+- **Vercel**: project `task-manager` (Root Directory `web`, env `VITE_API_URL`). Setiap push ke `main` otomatis deploy ke produksi, branch lain jadi preview.
 - **GitHub secrets** (Settings → Secrets → Actions):
 
   | Secret | Isi |
