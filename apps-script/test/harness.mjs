@@ -287,11 +287,16 @@ assert.equal(ok(api({ action: 'notes.list' })).length, 2);
 // --- Bot: due & prioritas belum disebut -> tombol due -> tombol prioritas -> tersimpan
 aiReply = { intent: 'create', workspace: 'work', title: 'Follow up data drop BNA123', description: '', pic: 'Transport', status: 'Waiting', priority: 'High', due: '' };
 msg('follow up data drop BNA123 ke Transport');
-assert.match(sent.at(-1).text, /Pilih due date/);
+assert.match(sent.at(-1).text, /deadline/);
 assert.doesNotMatch(sent.at(-1).text, /🔴 High/, 'prioritas tebakan AI dibuang');
 cb(sent.at(-1).reply_markup.inline_keyboard[0][1].callback_data); // Besok
-assert.match(sent.at(-1).text, /Pilih prioritas/);
+assert.match(sent.at(-1).text, /Prioritasnya/);
 cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // High
+assert.match(sent.at(-1).text, /detail tambahan/);
+cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // Lewati
+assert.match(sent.at(-1).text, /Sudah lengkap/);
+assert.match(sent.at(-1).text, /Sheet <b>Work<\/b> · web: tab Waiting, kelompok Besok/);
+cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // Simpan
 assert.match(sent.at(-1).text, /Tersimpan/);
 assert.ok(sheets.Work.data.some((r) => r[1] === 'Follow up data drop BNA123' && r[3] === 'Transport' && r[4] === 'High' && r[5] === 'Waiting'));
 
@@ -313,7 +318,10 @@ assert.ok(sheets.Personal.data.some((r) => r[1] === 'Renang 1 km' && r[3] === 'H
 
 // --- Perintah
 msg('/add Bayar tagihan ; high ; hari ini');
-cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data);
+assert.match(sent.at(-1).text, /Siapa PIC/);
+msg('Me');
+cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // Lewati deskripsi
+cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // Simpan
 msg('/today');
 assert.match(sent.at(-1).text, /Bayar tagihan/);
 msg('/waiting ofm');
@@ -338,6 +346,86 @@ cb('t:sz:ms2u3csq5dkelxepqa:0', 'x');
 const t = ok(api({ action: 'get', id: 'ms2u3csq5dkelxepqa' }));
 assert.ok(t.last_followup && t.snooze_until);
 assert.equal(sheets.Work.data.find((r) => r[0] === 'ms2u3csq5dkelxepqa').length, 10);
+
+// --- Asisten: bertanya sampai lengkap (jawaban ketik, beberapa field sekaligus, checklist)
+const lastText = () => sent.at(-1).text;
+aiReply = { intent: 'create', target: '', workspace: '', title: 'Audit baterai Gold', description: '', pic: '', status: 'Todo', priority: '', due: '' };
+msg('audit baterai gold');
+assert.match(lastText(), /Work<\/b> atau <b>Personal/);
+msg('kerja');
+assert.match(lastText(), /Siapa PIC/);
+msg('Bang Bob');
+assert.match(lastText(), /deadline/);
+aiReply = { workspace: '', title: '', description: '', pic: '', status: '', priority: '', due: '' };
+msg('kapan2');
+assert.match(lastText(), /Belum saya tangkap/);
+assert.match(lastText(), /deadline/);
+aiReply = { workspace: '', title: '', description: '', pic: '', status: '', priority: 'High', due: addDays(today, 2) };
+msg('lusa, urgent');
+assert.match(lastText(), /detail tambahan/);
+msg('[] cek tegangan\n[] foto kwh');
+assert.match(lastText(), /Sudah lengkap/);
+assert.match(lastText(), /Sheet <b>Work<\/b>/);
+cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // Simpan
+const audit = sheets.Work.data.find((r) => r[1] === 'Audit baterai Gold');
+assert.deepEqual([audit[2], audit[3], audit[4], audit[6]], ['[ ] cek tegangan\n[ ] foto kwh', 'Bang Bob', 'High', addDays(today, 2)]);
+
+// --- Asisten: batal di tengah jalan
+aiReply = { intent: 'create', target: '', workspace: 'work', title: 'Tes batal', description: '', pic: '', status: 'Todo', priority: '', due: '' };
+msg('tes batal');
+msg('batal');
+assert.match(lastText(), /dibatalkan/);
+assert.equal(cache.get('await:111') ?? null, null);
+assert.ok(!sheets.Work.data.some((r) => r[1] === 'Tes batal'));
+
+// --- Asisten: sapaan
+aiReply = { intent: 'other', target: '', workspace: '', title: '', description: '', pic: '', status: 'Todo', priority: '', due: '' };
+msg('halo');
+assert.match(lastText(), /Asisten Task Manager/);
+
+// --- Asisten: hapus (satu cocok) dengan konfirmasi
+msg('hapus task audit baterai gold');
+assert.match(lastText(), /Hapus task ini/);
+assert.match(lastText(), /Bang Bob/);
+cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // Ya, hapus
+assert.match(lastText(), /Dihapus dari sheet Work/);
+assert.ok(!sheets.Work.data.some((r) => r[1] === 'Audit baterai Gold'));
+
+// --- Asisten: hapus (beberapa cocok) -> pilih -> batal: tidak ada yang terhapus
+const kA = ok(api({ action: 'create', task: { workspace: 'work', title: 'Cek kabel A', pic: 'ENOM', priority: 'Low', status: 'Todo', due: today } }));
+ok(api({ action: 'create', task: { workspace: 'work', title: 'Cek kabel B', pic: 'ENOM', priority: 'Low', status: 'Todo', due: today } }));
+msg('hapus cek kabel');
+assert.match(lastText(), /Ada 2 task yang cocok/);
+cb('x:pd:' + kA.id);
+assert.match(lastText(), /Hapus task ini/);
+cb('x:no');
+assert.match(lastText(), /Dibatalkan/);
+assert.equal(sheets.Work.data.filter((r) => /^Cek kabel/.test(r[1])).length, 2);
+
+// --- Asisten: ubah due (satu cocok)
+aiReply = { intent: 'update', target: 'rapat vendor', workspace: '', title: '', description: '', pic: '', status: 'Todo', priority: '', due: addDays(today, 4) };
+msg('ubah due rapat vendor jadi senin');
+assert.match(lastText(), /Ubah task ini/);
+assert.match(lastText(), /Due date: .* → <b>/);
+assert.doesNotMatch(lastText(), /Status:/, 'status Todo bawaan AI tidak ikut diubah');
+cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // Simpan perubahan
+assert.match(lastText(), /Diubah/);
+assert.equal(sheets.Work.data.find((r) => r[0] === 'ms5datecell000001')[6], addDays(today, 4));
+
+// --- Asisten: tandai selesai, beberapa cocok -> pilih -> simpan
+aiReply = { intent: 'update', target: 'cek kabel A', workspace: '', title: '', description: '', pic: '', status: 'Done', priority: '', due: '' };
+msg('cek kabel A sudah selesai');
+assert.match(lastText(), /yang mau diubah/);
+const pu = sent.at(-1).reply_markup.inline_keyboard.flat().find((b) => b.callback_data.endsWith(kA.id)).callback_data;
+cb(pu);
+assert.match(lastText(), /Status: .* → <b>✅ Done/);
+cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data);
+assert.equal(sheets.Work.data.find((r) => r[0] === kA.id)[5], 'Done');
+
+// --- Asisten: ubah tanpa perubahan yang jelas -> bertanya
+aiReply = { intent: 'update', target: 'rapat vendor', workspace: '', title: '', description: '', pic: '', status: 'Todo', priority: '', due: '' };
+msg('ubah rapat vendor');
+assert.match(lastText(), /Mau ubah apa/);
 
 // --- Hapus
 ok(api({ action: 'delete', id: created.id }));

@@ -3,7 +3,7 @@
  *
  * Callback data (maks 64 byte):
  *   d:save:<k>               simpan draft
- *   d:q:<k>:<field>:<value>  isi field yang belum ada (prioritas / due); simpan kalau sudah lengkap
+ *   d:q:<k>:<field>:<value>  jawab pertanyaan asisten (isi field yang belum ada)
  *   d:edit:<k>               menu edit draft
  *   d:ef:<k>:<field>         edit satu field
  *   d:set:<k>:<field>:<val>  set field dari tombol
@@ -11,6 +11,7 @@
  *   t:done:<id>   t:st:<id>:<status>   t:fu:<id>
  *   t:snz:<id>    t:sz:<id>:<jam>      (0 = besok 07.30)
  *   t:dl:<id>     t:dd:<id>:<yyyy-MM-dd|type>
+ *   x:...   ubah / hapus task lewat percakapan (lihat Assistant.js)
  */
 
 function handleUpdate_(update) {
@@ -42,6 +43,7 @@ function handleUpdate_(update) {
 function handleText_(text, msg) {
   var chatId = msg.chat.id;
   var awaiting = getAwait_(chatId);
+  if (awaiting && awaiting.kind === 'ask' && text.charAt(0) !== '/') return handleAnswer_(awaiting, text);
   if (awaiting && text.charAt(0) !== '/') {
     clearAwait_(chatId);
     return applyTypedValue_(awaiting, text);
@@ -55,6 +57,10 @@ function handleText_(text, msg) {
     if (!handler) return sendMessage_('Perintah tidak dikenal. Ketik /help');
     return handler(text.slice(first.length).trim());
   }
+
+  // "hapus ..." tidak perlu AI
+  var del = text.match(/^(hapus|delete|buang|hilangkan)\b\s*(task|tugas)?\s*(.*)$/i);
+  if (del) return startDelete_(del[3]);
 
   var draft;
   try {
@@ -74,11 +80,9 @@ function handleText_(text, msg) {
       return sendMessage_('⚠️ Tidak bisa menjawab sekarang. Coba /today, /waiting, atau /overdue.');
     }
   }
-  if (draft.intent === 'other' || !draft.title) {
-    return sendMessage_(
-      'Kirim task dengan bahasa biasa, misalnya:\n<i>follow up data drop BNA123 ke Transport, deadline Senin, High</i>\n\nAtau /help'
-    );
-  }
+  if (draft.intent === 'delete') return startDelete_(draft.target || draft.title);
+  if (draft.intent === 'update') return startUpdate_(draft, text);
+  if (draft.intent === 'other' || !draft.title) return sendMessage_(introText_());
   showDraft_(saveDraft_(draft));
 }
 
@@ -99,22 +103,6 @@ function dropDraft_(key) {
   CacheService.getScriptCache().remove('draft:' + key);
 }
 
-function draftComplete_(d) {
-  return !!(d.priority && d.due);
-}
-
-function draftText_(d) {
-  var lines = ['📝 <b>' + escHtml_(d.title) + '</b>'];
-  var meta = [d.workspace === 'personal' ? '🏠 Personal' : '💼 Work', STATUS_EMOJI[d.status] + ' ' + d.status];
-  if (d.pic) meta.push((d.workspace === 'personal' ? '🏷 ' : '👤 ') + escHtml_(d.pic));
-  lines.push(meta.join(' · '));
-  lines.push('📅 ' + (d.due ? fmtDate_(d.due) : '<i>due belum diisi</i>') + ' · ' + (d.priority ? PRI_EMOJI[d.priority] + ' ' + d.priority : '<i>prioritas?</i>'));
-  if (d.description) lines.push('<i>' + escHtml_(d.description) + '</i>');
-  if (!d.due) lines.push('\nPilih due date:');
-  else if (!d.priority) lines.push('\nPilih prioritas untuk menyimpan:');
-  return lines.join('\n');
-}
-
 function dueButtons_(prefix) {
   var today = todayStr_();
   return [
@@ -131,19 +119,6 @@ function priorityButtons_(prefix) {
   ];
 }
 
-function draftKeyboard_(d) {
-  var k = d.key;
-  var tail = [btn_('✏️ Edit', 'd:edit:' + k), btn_('❌ Batal', 'd:cancel:' + k)];
-  if (!d.due) return dueButtons_('d:q:' + k + ':due:').concat([tail]);
-  if (!d.priority) return priorityButtons_('d:q:' + k + ':priority:').concat([tail]);
-  return [[btn_('✅ Simpan', 'd:save:' + k)].concat(tail)];
-}
-
-function showDraft_(d, chatId, messageId) {
-  if (messageId) return editMessage_(chatId, messageId, draftText_(d), draftKeyboard_(d));
-  return sendMessage_(draftText_(d), draftKeyboard_(d));
-}
-
 function commitDraft_(d, chatId, messageId) {
   var t = createTask(
     {
@@ -151,14 +126,15 @@ function commitDraft_(d, chatId, messageId) {
       title: d.title,
       description: d.description,
       pic: d.pic,
-      priority: d.priority || 'Medium',
+      priority: d.priority,
       status: d.status,
       due: d.due,
     },
     d.manual ? 'telegram' : 'ai'
   );
   dropDraft_(d.key);
-  editMessage_(chatId, messageId, '✅ Tersimpan\n' + taskLine_(t, true), [
+  clearAwait_(chatId);
+  editMessage_(chatId, messageId, '✅ Tersimpan\n' + taskLine_(t, true) + '\n' + destinationText_(t), [
     [btn_('🔵 Progress', 't:st:' + t.id + ':Progress'), btn_('✅ Selesai', 't:done:' + t.id)],
   ]);
 }
@@ -172,6 +148,7 @@ function handleCallback_(cq) {
   try {
     if (p[0] === 'd') return handleDraftCallback_(cq, p, chatId, msgId);
     if (p[0] === 't') return handleTaskCallback_(cq, p, chatId, msgId);
+    if (p[0] === 'x') return handleAssistCallback_(cq, p, chatId, msgId);
     answerCallback_(cq.id);
   } catch (err) {
     reportError_('callback ' + cq.data, err);
@@ -199,22 +176,24 @@ function handleDraftCallback_(cq, p, chatId, msgId) {
   var back = [btn_('⬅️ Kembali', 'd:back:' + d.key)];
 
   if (action === 'save') {
-    if (!draftComplete_(d)) return answerCallback_(cq.id, 'Lengkapi due date dan prioritas dulu');
+    if (nextField_(d) && nextField_(d) !== 'description') return answerCallback_(cq.id, 'Lengkapi dulu: ' + FIELD_LABEL[nextField_(d)]);
     answerCallback_(cq.id, 'Disimpan');
     return commitDraft_(d, chatId, msgId);
   }
-  if (action === 'q') {
-    d[p[3]] = p.slice(4).join(':');
+  if (action === 'q' || action === 'set') {
+    var f = p[3];
+    var v = p.slice(4).join(':');
+    d[f] = f === 'descAsked' ? true : v;
+    // Pindah ke Personal: PIC kerja tidak berlaku sebagai kategori
+    if (f === 'workspace' && v === 'personal' && d.pic && !matchCategory_(d.pic)) d.pic = '';
+    if (f === 'workspace' && v === 'work' && PERSONAL_CATEGORIES.indexOf(d.pic) >= 0) d.pic = '';
     saveDraft_(d);
-    if (draftComplete_(d)) {
-      answerCallback_(cq.id, 'Disimpan');
-      return commitDraft_(d, chatId, msgId);
-    }
     answerCallback_(cq.id);
     return showDraft_(d, chatId, msgId);
   }
   if (action === 'cancel') {
     dropDraft_(d.key);
+    clearAwait_(chatId);
     answerCallback_(cq.id, 'Dibatalkan');
     return editMessage_(chatId, msgId, '❌ Dibatalkan: <s>' + escHtml_(d.title) + '</s>', []);
   }
@@ -262,12 +241,6 @@ function handleDraftCallback_(cq, p, chatId, msgId) {
     })[0][1];
     setAwait_(chatId, { kind: 'draft', key: d.key, field: field, msgId: msgId });
     return editMessage_(chatId, msgId, draftText_(d) + '\n\n✍️ Ketik ' + label.toLowerCase() + ' baru:', [back]);
-  }
-  if (action === 'set') {
-    d[p[3]] = p.slice(4).join(':');
-    saveDraft_(d);
-    answerCallback_(cq.id);
-    return showDraft_(d, chatId, msgId);
   }
   answerCallback_(cq.id);
 }
@@ -352,8 +325,8 @@ function markLineDone_(cq, t) {
 
 /* ------------------------------------------------------------------ input ketik */
 
-function setAwait_(chatId, obj) {
-  CacheService.getScriptCache().put('await:' + chatId, JSON.stringify(obj), 900);
+function setAwait_(chatId, obj, ttl) {
+  CacheService.getScriptCache().put('await:' + chatId, JSON.stringify(obj), ttl || 900);
 }
 function getAwait_(chatId) {
   var s = CacheService.getScriptCache().get('await:' + chatId);
@@ -473,13 +446,9 @@ var COMMANDS = {
   '/help': function () {
     sendMessage_(
       [
-        '<b>Task Manager</b>',
+        introText_(),
         '',
-        'Kirim task dengan bahasa biasa:',
-        '<i>follow up data drop BNA123 ke Transport, deadline Senin, High</i>',
-        '',
-        'Atau tanya: <i>apa saja yang masih nunggu ENOM?</i>',
-        '',
+        '<b>Perintah</b>',
         '/today  due hari ini, overdue, dan High',
         '/overdue  lewat due date',
         '/waiting [PIC]  menunggu pihak lain',
