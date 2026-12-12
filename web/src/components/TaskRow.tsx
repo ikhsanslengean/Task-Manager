@@ -261,7 +261,7 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
             e.stopPropagation();
             toggleDone();
           }}
-          className={cx('ml-3 flex w-9 shrink-0 items-start justify-center self-stretch md:pt-3', hasChips ? 'pt-[44px]' : 'pt-3', 'focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent')}
+          className={cx('ml-3 flex w-9 shrink-0 items-start justify-center self-stretch pt-3', 'focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent')}
         >
           <span
             className={cx(
@@ -274,16 +274,32 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
           </span>
         </button>
 
-        {/* iPhone: chip di baris atas rata kanan, judul dan isi di bawahnya.
-            Tablet/desktop: judul dan isi di kiri, chip di kanan atas. */}
-        <div className="row-sep ml-1 flex min-w-0 flex-1 flex-col-reverse gap-2 border-b-[0.5px] border-sep py-3 pr-3 md:flex-row md:items-start md:gap-4">
-          <div className="min-w-0 flex-1">
-            <button type="button" className="block w-full text-left focus-visible:outline-none focus-visible:underline" tabIndex={0}>
-              <span className={cx('t-body block leading-snug font-semibold lg:text-[15px]', done || checking ? 'text-label2 line-through decoration-label3' : 'text-label')}>{t.title}</span>
-            </button>
-            {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
-          </div>
-          {hasChips && <div className="flex flex-wrap items-center justify-end gap-1.5 md:max-w-[55%] md:shrink-0">{chips}</div>}
+        {/* Judul mulai di kiri atas; chip mengapung di kanan atas, teks judul mengalir di sebelah dan bawahnya. */}
+        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 [display:flow-root]">
+          {/* iPhone: hanya chip status di kanan atas supaya judul tetap lega */}
+          {!done && !pending && <div className="float-right mb-1 ml-3 md:hidden">{statusBtn}</div>}
+          {/* Tablet/desktop: semua chip di kanan atas */}
+          {hasChips && <div className="float-right mb-1 ml-4 hidden max-w-[55%] flex-wrap justify-end gap-1.5 md:flex">{chips}</div>}
+          <h3
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !pending) onOpen(t.id);
+            }}
+            className={cx(
+              't-body leading-snug font-semibold focus-visible:underline focus-visible:outline-none lg:text-[15px]',
+              done || checking ? 'text-label2 line-through decoration-label3' : 'text-label'
+            )}
+          >
+            {t.title}
+          </h3>
+          {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
+          {(dueChip || prioChip || picChip) && (
+            <div className="mt-2 flex flex-wrap gap-1.5 md:hidden">
+              {dueChip}
+              {prioChip}
+              {picChip}
+            </div>
+          )}
         </div>
       </div>
 
