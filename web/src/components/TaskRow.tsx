@@ -62,15 +62,8 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
       <span className="max-w-40 truncate">{t.pic}</span>
     </Chip>
   ) : null;
-  const prioChip =
-    t.priority === 'High' && !done ? (
-      <Chip className="bg-ios-red/12 text-ios-red-text">
-        <Flag size={11} strokeWidth={2.5} fill="currentColor" aria-hidden /> High
-      </Chip>
-    ) : t.priority === 'Low' && !done ? (
-      <Chip className="bg-fill text-label2">Low</Chip>
-    ) : null;
 
+  const high = t.priority === 'High' && !done;
   const close = useCallback(() => setDx(0), [setDx]);
   function settle(v: number) {
     setDx(v);
@@ -128,8 +121,6 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
       <ChevronDown size={12} strokeWidth={2.5} className="relative text-label2" aria-hidden />
     </Menu>
   );
-  const chips = [!done && !pending ? statusBtn : null, dueChip, prioChip, picChip].filter(Boolean);
-  const hasChips = chips.length > 0;
 
   /* ---------------------------------------------------------------- gesture sentuh */
   function onPointerDown(e: React.PointerEvent) {
@@ -275,39 +266,40 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
           </span>
         </button>
 
-        {/* Judul mulai di kiri atas; chip mengapung di kanan atas, teks judul mengalir di sebelah dan bawahnya.
-            Baris yang lebar (>=900px) berubah jadi kolom tetap: judul | status | due | PIC | prioritas. */}
-        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 [display:flow-root] @[900px]:grid @[900px]:grid-cols-[minmax(0,1fr)_108px_128px_minmax(0,128px)_72px] @[900px]:items-start @[900px]:gap-x-4 @[900px]:pr-4">
-          {/* iPhone: hanya chip status di kanan atas supaya judul tetap lega */}
-          {!done && !pending && <div className="float-right mb-1 ml-3 md:hidden">{statusBtn}</div>}
-          {/* Tablet/desktop: semua chip di kanan atas */}
-          {hasChips && <div className="float-right mb-1 ml-4 hidden max-w-[55%] flex-wrap justify-end gap-1.5 md:flex @[900px]:!hidden">{chips}</div>}
+        {/* Baris sempit (iPhone, panel kecil): status di kanan atas, due dan PIC sebagai chip di bawah judul.
+            Baris >=600px: kolom tetap judul | due | PIC | status, supaya sejajar di semua baris. */}
+        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 [display:flow-root] @[600px]:grid @[600px]:grid-cols-[minmax(0,1fr)_104px_minmax(0,116px)_104px] @[600px]:items-start @[600px]:gap-x-4 @[600px]:pr-4">
+          {!done && !pending && <div className="float-right mb-1 ml-3 @[600px]:hidden">{statusBtn}</div>}
           <div className="min-w-0">
-          <h3
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !pending) onOpen(t.id);
-            }}
-            className={cx(
-              't-headline focus-visible:underline focus-visible:outline-none lg:text-[15px]',
-              done || checking ? 'text-label2 line-through decoration-label3' : 'text-label'
+            <h3
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !pending) onOpen(t.id);
+              }}
+              className={cx(
+                't-headline focus-visible:underline focus-visible:outline-none lg:text-[15px]',
+                done || checking ? 'text-label2 line-through decoration-label3' : 'text-label'
+              )}
+            >
+              {t.title}
+              {high && <Flag size={13} strokeWidth={2.5} fill="currentColor" className="ml-1.5 inline-block -translate-y-px text-ios-red-text" aria-label="Prioritas High" />}
+            </h3>
+            {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
+            {(dueChip || picChip) && (
+              <div className="mt-2 flex flex-wrap gap-1.5 @[600px]:hidden">
+                {dueChip}
+                {picChip}
+              </div>
             )}
-          >
-            {t.title}
-          </h3>
-          {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
-          {(dueChip || prioChip || picChip) && (
-            <div className="mt-2 flex flex-wrap gap-1.5 md:hidden">
-              {dueChip}
-              {prioChip}
-              {picChip}
-            </div>
-          )}
           </div>
-          <div className="hidden pt-px @[900px]:block">{!done && !pending && statusBtn}</div>
-          <div className="hidden pt-px @[900px]:block">{dueChip}</div>
-          <div className="hidden min-w-0 pt-px @[900px]:block">{picChip}</div>
-          <div className="hidden pt-px @[900px]:block">{prioChip}</div>
+          {/* Kolom (>=600px): teks polos; hanya status yang berbentuk chip karena bisa diklik */}
+          <span className={cx('t-foot hidden truncate pt-0.5 tabular-nums @[600px]:block', overdue ? 'font-medium text-ios-red-text' : 'text-label2')}>
+            {showDue ? relativeDue(t.due) : !t.due && <span className="text-label3">—</span>}
+          </span>
+          <span className="t-foot hidden truncate pt-0.5 text-label2 @[600px]:block" title={t.pic || undefined}>
+            {t.pic || <span className="text-label3">—</span>}
+          </span>
+          <div className="hidden @[600px]:block">{!pending && statusBtn}</div>
         </div>
       </div>
 
