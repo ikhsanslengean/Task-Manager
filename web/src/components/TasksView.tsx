@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ListFilter, ListTodo, X } from 'lucide-react';
 import type { Status, Task, Workspace } from '../api';
 import { addDays, dayOf, groupByDue, todayStr } from '../lib';
@@ -22,7 +23,23 @@ const TIME_LABEL: Record<TimeFilter, string> = {
 };
 const SCOPES: StatusFilter[] = ['active', 'Todo', 'Progress', 'Waiting', 'Done'];
 
-export function TasksView({ tasks, workspace, onOpen, preset }: { tasks: Task[]; workspace: Workspace; onOpen: (id: string) => void; preset?: Preset }) {
+export function TasksView({
+  tasks,
+  workspace,
+  onOpen,
+  preset,
+  selectedId,
+  titleSlot,
+}: {
+  tasks: Task[];
+  workspace: Workspace;
+  onOpen: (id: string) => void;
+  preset?: Preset;
+  /** Task yang sedang tampil di panel kanan (layar lebar). */
+  selectedId?: string | null;
+  /** Desktop: tempat di baris judul untuk pencarian dan filter. */
+  titleSlot?: HTMLElement | null;
+}) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<StatusFilter>(preset?.status ?? 'active');
   const [time, setTime] = useState<TimeFilter>(preset?.time ?? 'any');
@@ -79,17 +96,21 @@ export function TasksView({ tasks, workspace, onOpen, preset }: { tasks: Task[];
     status === 'all' && { label: 'Semua status', clear: () => setStatus('active') },
   ].filter(Boolean) as { label: string; clear: () => void }[];
 
+  const searchBar = (
+    <div className="flex items-center gap-2">
+      <SearchField value={q} onChange={setQ} placeholder={`Cari judul, deskripsi, ${picLabel}`} />
+      <Menu label="Filter" items={menuItems} className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', filtering ? 'bg-accent text-white' : 'text-accent-text hover:bg-fill')}>
+        <ListFilter size={20} />
+      </Menu>
+    </div>
+  );
+
   return (
     <div>
-      <div className="flex items-center gap-2">
-        <SearchField value={q} onChange={setQ} placeholder={`Cari judul, deskripsi, ${picLabel}`} />
-        <Menu label="Filter" items={menuItems} className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', filtering ? 'bg-accent text-white' : 'text-accent-text hover:bg-fill')}>
-          <ListFilter size={20} />
-        </Menu>
-      </div>
+      {titleSlot ? createPortal(searchBar, titleSlot) : searchBar}
 
       <Segmented
-        className="mt-3"
+        className={titleSlot ? undefined : 'mt-3'}
         label="Status"
         tone="tint"
         value={status}
@@ -142,7 +163,7 @@ export function TasksView({ tasks, workspace, onOpen, preset }: { tasks: Task[];
               footer={g.key === 'done' && g.tasks.length > 50 ? `Menampilkan 50 dari ${g.tasks.length}. Pakai pencarian untuk yang lebih lama.` : undefined}
             >
               {(g.key === 'done' ? g.tasks.slice(0, 50) : g.tasks).map((t) => (
-                <TaskRow key={t.id} t={t} onOpen={onOpen} hideDue={g.key === 'today' || g.key === 'tomorrow'} />
+                <TaskRow key={t.id} t={t} onOpen={onOpen} selected={t.id === selectedId} hideDue={g.key === 'today' || g.key === 'tomorrow'} />
               ))}
             </Group>
           ))

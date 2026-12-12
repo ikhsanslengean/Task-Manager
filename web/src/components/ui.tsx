@@ -388,12 +388,26 @@ if (typeof window !== 'undefined') {
   });
 }
 
-export function useLayer(onClose: () => void) {
+/** true kalau media query cocok; ikut berubah saat jendela diubah ukurannya. */
+export function useMedia(query: string) {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const on = () => setMatch(m.matches);
+    on();
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, [query]);
+  return match;
+}
+
+export function useLayer(onClose: () => void, enabled = true) {
   const ref = useRef(onClose);
   useLayoutEffect(() => {
     ref.current = onClose;
   });
   useEffect(() => {
+    if (!enabled) return;
     const entry = { close: () => ref.current() };
     layers.push(entry);
     document.documentElement.style.overflow = 'hidden';
@@ -401,7 +415,7 @@ export function useLayer(onClose: () => void) {
       layers.splice(layers.indexOf(entry), 1);
       if (!layers.length) document.documentElement.style.overflow = '';
     };
-  }, []);
+  }, [enabled]);
 }
 
 /** Event dari portal tetap menggelembung lewat pohon React; hentikan supaya tidak memicu baris di belakangnya. */
@@ -593,14 +607,17 @@ export function Sheet({
   right,
   onClose,
   children,
+  inline = false,
 }: {
   title?: string;
   left?: ReactNode;
   right?: ReactNode;
   onClose: () => void;
   children: ReactNode;
+  /** Tampil sebagai panel di kanan layar lebar, bukan pop-up. */
+  inline?: boolean;
 }) {
-  useLayer(onClose);
+  useLayer(onClose, !inline);
   const [dy, setDy] = useState(0);
   const drag = useRef<number | null>(null);
 
@@ -615,6 +632,18 @@ export function Sheet({
     if (dy > 110) onClose();
     setDy(0);
   }
+
+  if (inline)
+    return (
+      <section aria-label={title} className="glass flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden rounded-[18px] bg-[var(--material)] text-label">
+        <header className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b-[0.5px] border-sep px-2">
+          <div className="justify-self-start">{left}</div>
+          <h2 className="t-headline max-w-xs truncate px-1">{title}</h2>
+          <div className="justify-self-end">{right}</div>
+        </header>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-2 pb-6">{children}</div>
+      </section>
+    );
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6" role="dialog" aria-modal="true" aria-label={title}>

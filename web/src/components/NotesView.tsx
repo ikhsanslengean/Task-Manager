@@ -5,12 +5,24 @@ import { STATUSES, type NewImage, type Note, type NoteInput } from '../api';
 import { useDeleteNote, useMeta, useNoteImage, useNotes, useSaveNote } from '../hooks';
 import { compressImage, firstLine, fmtDate, fmtDateLong, fmtMonth, todayStr } from '../lib';
 import { DescriptionEditor, RichText } from './RichText';
-import { BarButton, Empty, Group, Menu, MenuSelect, Row, Sheet, SearchField, Spinner, StatusLabel, cx, useConfirm, useLayer, type MenuItem } from './ui';
+import { BarButton, Empty, Group, Menu, MenuSelect, Row, Sheet, SearchField, Spinner, STATUS_VAR, StatusLabel, cx, useConfirm, useLayer, type MenuItem } from './ui';
 
 const MAX_IMAGES = 5;
 
 /** Catatan issue ala Apple Notes: daftar per bulan, detail sebagai sheet. */
-export function NotesView({ creating, onCreated }: { creating: boolean; onCreated: () => void }) {
+export function NotesView({
+  creating,
+  onCreated,
+  titleSlot,
+  panelSlot,
+}: {
+  creating: boolean;
+  onCreated: () => void;
+  /** Desktop: tempat di baris judul untuk pencarian dan filter. */
+  titleSlot?: HTMLElement | null;
+  /** Layar lebar: panel kanan untuk detail catatan. */
+  panelSlot?: HTMLElement | null;
+}) {
   const { data: notes, isLoading, error } = useNotes();
   const [q, setQ] = useState('');
   const [kab, setKab] = useState('');
@@ -37,21 +49,30 @@ export function NotesView({ creating, onCreated }: { creating: boolean; onCreate
     ...kabList.map(([k, n]) => ({ label: `${k} (${n})`, checked: kab === k, onSelect: () => setKab(k) })),
   ];
 
+  const searchBar = (
+    <div className="flex items-center gap-2">
+      <SearchField value={q} onChange={setQ} placeholder="Cari kabupaten atau catatan" />
+      <Menu label="Filter kabupaten" items={menuItems} className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', kab ? 'bg-accent text-white' : 'text-accent-text hover:bg-fill')}>
+        <ListFilter size={20} />
+      </Menu>
+    </div>
+  );
+  const closeSheet = () => {
+    setOpenId(null);
+    onCreated();
+  };
+  const detail = (openId || creating) && <NoteSheet key={openId ?? 'new'} id={openId} inline={!!panelSlot} onClose={closeSheet} />;
+
   return (
     <div>
-      <div className="flex items-center gap-2">
-        <SearchField value={q} onChange={setQ} placeholder="Cari kabupaten atau catatan" />
-        <Menu label="Filter kabupaten" items={menuItems} className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', kab ? 'bg-accent text-white' : 'text-accent-text hover:bg-fill')}>
-          <ListFilter size={20} />
-        </Menu>
-      </div>
+      {titleSlot ? createPortal(searchBar, titleSlot) : searchBar}
       {kab && (
         <button type="button" onClick={() => setKab('')} className="t-foot mt-3 inline-flex items-center gap-1 rounded-full bg-accent/15 py-1 pr-2 pl-3 font-medium text-accent-text">
           {kab} <X size={13} strokeWidth={2.5} />
         </button>
       )}
 
-      <div className="mt-6">
+      <div className={titleSlot ? undefined : 'mt-6'}>
         {isLoading && (
           <div className="flex justify-center p-12">
             <Spinner />
@@ -68,29 +89,58 @@ export function NotesView({ creating, onCreated }: { creating: boolean; onCreate
         {[...byMonth.entries()].map(([month, list]) => (
           <Group key={month} big header={month === '0000-00' ? 'Tanpa tanggal' : fmtMonth(month + '-01')}>
             {list.map((n) => (
-              <NoteRow key={n.id} n={n} onOpen={() => setOpenId(n.id)} />
+              <NoteRow key={n.id} n={n} selected={!!panelSlot && n.id === openId} onOpen={() => setOpenId(n.id)} />
             ))}
           </Group>
         ))}
         {notes && filtered.length > 0 && <p className="t-foot mt-4 text-center text-label2">{filtered.length} catatan</p>}
       </div>
 
-      {(openId || creating) && (
-        <NoteSheet
-          id={openId}
-          onClose={() => {
-            setOpenId(null);
-            onCreated();
-          }}
-        />
-      )}
+      {panelSlot
+        ? createPortal(detail || (notes && <NotesInsight notes={notes} kab={kab} onKab={setKab} />), panelSlot)
+        : detail}
     </div>
   );
 }
 
-function NoteRow({ n, onOpen }: { n: Note; onOpen: () => void }) {
+/** Isi panel kanan Catatan di layar lebar selama belum ada catatan yang dipilih. */
+function NotesInsight({ notes, kab, onKab }: { notes: Note[]; kab: string; onKab: (k: string) => void }) {
+  const byKab = new Map<string, number>();
+  notes.forEach((n) => byKab.set(n.kabupaten, (byKab.get(n.kabupaten) || 0) + 1));
+  const top = [...byKab.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   return (
-    <button type="button" onClick={onOpen} className="flex w-full items-center text-left transition-colors hover:bg-fill/50 active:bg-fill focus-visible:bg-fill focus-visible:outline-none">
+    <div className="glass max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-[18px] bg-[var(--material)] px-4 pt-5 pb-6">
+      <p className="t-label px-1 text-label2">Ringkasan</p>
+      <p className="t-title2 mt-1 px-1">{notes.length} catatan</p>
+      <div className="mt-3 grid grid-cols-2 gap-1.5">
+        {STATUSES.map((s) => (
+          <div key={s} className="flex items-center gap-2 rounded-[10px] px-2.5 py-2">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: STATUS_VAR[s], boxShadow: `0 0 6px ${STATUS_VAR[s]}` }} />
+            <span className="t-sub flex-1">{s}</span>
+            <span className="font-display text-[15px] font-bold tabular-nums">{notes.filter((n) => n.status === s).length}</span>
+          </div>
+        ))}
+      </div>
+      <Group className="!mt-6" header="Kabupaten terbanyak">
+        {top.map(([k, n]) => (
+          <Row key={k} label={k} detail={n} chevron onClick={() => onKab(kab === k ? '' : k)} />
+        ))}
+      </Group>
+      <p className="t-foot mt-5 px-1 text-label2">Pilih catatan di daftar untuk membaca dan mengubahnya di sini.</p>
+    </div>
+  );
+}
+
+function NoteRow({ n, onOpen, selected = false }: { n: Note; onOpen: () => void; selected?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cx(
+        'flex w-full items-center text-left transition-colors active:bg-fill focus-visible:bg-fill focus-visible:outline-none',
+        selected ? 'bg-accent/12' : 'hover:bg-fill/50'
+      )}
+    >
       <div className="row-sep ml-4 flex min-w-0 flex-1 items-center gap-3 border-b-[0.5px] border-sep py-2.5 pr-4">
         <div className="min-w-0 flex-1">
           <p className="t-headline lg:t-sub truncate">{n.kabupaten}</p>
@@ -133,7 +183,7 @@ const toForm = (n: Note | null): Form => ({
 });
 
 /** Lihat catatan, lalu Edit di sheet yang sama (seperti Notes). Catatan baru langsung dalam mode edit. */
-function NoteSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
+function NoteSheet({ id, onClose, inline = false }: { id: string | null; onClose: () => void; inline?: boolean }) {
   const { data: notes } = useNotes();
   const meta = useMeta();
   const note = id ? (notes?.find((n) => n.id === id) ?? null) : null;
@@ -208,6 +258,7 @@ function NoteSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
 
   return (
     <Sheet
+      inline={inline}
       title={editing ? (note ? 'Edit catatan' : 'Catatan baru') : 'Catatan'}
       onClose={saving ? () => {} : close}
       left={<BarButton onClick={close}>{editing ? 'Batal' : 'Tutup'}</BarButton>}

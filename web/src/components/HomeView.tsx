@@ -47,20 +47,22 @@ export function HomeView({
         <SmartCard icon={<CheckCircle2 size={18} />} grad="from-[#059669] to-[#0d9488]" glow="rgba(16,185,129,.45)" label="Selesai 7 hari" value={done7.length} onClick={() => onFilter({ status: 'Done', time: 'recent' })} />
       </div>
 
-      <div className="mt-7 grid grid-cols-1 gap-x-8 xl:grid-cols-[3fr_2fr]">
+      {/* xl: Fokus | (Menunggu + Status). 2xl: tiga kolom berdampingan. */}
+      <div className="mt-7 grid grid-cols-1 items-start gap-x-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <Group big header="Fokus hari ini" footer={focus.length > 0 ? [overdue.length && `${overdue.length} telat`, dueToday.length && `${dueToday.length} hari ini`, high.length && `${high.length} High`].filter(Boolean).join(' · ') : undefined}>
             {focus.length ? (
               focus.map((t) => <TaskRow key={t.id} t={t} onOpen={onOpen} />)
             ) : (
               <Empty icon={<Sparkles size={36} strokeWidth={1.5} />} title="Tidak ada yang mendesak">
-                Tidak ada overdue, due hari ini, atau prioritas High.
+                Tidak ada yang telat, jatuh tempo hari ini, atau berprioritas High.
               </Empty>
             )}
           </Group>
         </div>
 
-        <div className="mt-7 min-w-0 xl:mt-0">
+        <div className="mt-7 min-w-0 xl:mt-0 2xl:contents">
+          <div className="min-w-0">
           <Group header={workspace === 'work' ? 'Menunggu pihak lain' : 'Per kategori'}>
             {groupedSorted.length ? (
               groupedSorted.map(([k, n]) => (
@@ -76,7 +78,9 @@ export function HomeView({
               <Row label={<span className="text-label2">{workspace === 'work' ? 'Tidak ada yang ditunggu' : 'Belum ada task aktif'}</span>} />
             )}
           </Group>
+          </div>
 
+          <div className="mt-7 min-w-0 2xl:mt-0">
           <Group header="Status">
             <div className="row-sep mx-4 flex items-center gap-4 border-b-[0.5px] border-sep py-4">
               <StatusRing parts={byStatus} total={total} />
@@ -102,6 +106,7 @@ export function HomeView({
               />
             ))}
           </Group>
+          </div>
         </div>
       </div>
     </div>

@@ -11,7 +11,8 @@ import { Board } from './components/Board';
 import { NotesView } from './components/NotesView';
 import { TaskSheet } from './components/TaskSheet';
 import { HeaderSummary } from './components/HeaderSummary';
-import { Button, Menu, Segmented, Spinner, cx, useScrolled } from './components/ui';
+import { TasksInsight } from './components/TasksInsight';
+import { Button, Menu, Segmented, Spinner, cx, useMedia, useScrolled } from './components/ui';
 
 type View = 'home' | 'tasks' | 'board' | 'notes';
 const NAV: { id: View; label: string; icon: typeof LayoutGrid; color: string; workOnly?: boolean }[] = [
@@ -58,10 +59,14 @@ function Main({ onLogout }: { onLogout: () => void }) {
       history.replaceState(null, '', `#${next}/${w}`);
       setRoute({ view: next, ws: w });
       setPreset((x) => ({ p, k: x.k + 1 }));
+      setSheet(null);
       window.scrollTo(0, 0);
     },
     [ws]
   );
+
+  // Detail task milik halaman yang membukanya; tutup saat pindah halaman (termasuk lewat tombol Back).
+  useEffect(() => setSheet(null), [view]);
 
   useEffect(() => {
     const onHash = () => setRoute(readHash());
@@ -100,6 +105,13 @@ function Main({ onLogout }: { onLogout: () => void }) {
   const addLabel = view === 'notes' ? 'Catatan baru' : 'Task baru';
   const AddIcon = view === 'notes' ? SquarePen : Plus;
   const bigTitle = view === 'home' ? greeting() : TITLE[view];
+  // Layar lebar: pencarian naik ke baris judul (>=1024px); Tasks dan Catatan punya panel kanan (>=1280px)
+  const lg = useMedia('(min-width: 1024px)');
+  const wide = useMedia('(min-width: 1280px)');
+  const panel = wide && (view === 'tasks' || view === 'notes');
+  const taskPanel = wide && view === 'tasks';
+  const [titleSlot, setTitleSlot] = useState<HTMLDivElement | null>(null);
+  const [panelSlot, setPanelSlot] = useState<HTMLElement | null>(null);
 
   return (
     <div data-ws={ws} className="relative min-h-dvh text-label">
@@ -153,11 +165,11 @@ function Main({ onLogout }: { onLogout: () => void }) {
         {/* ------------------------------------------------ navigation bar */}
         <header
           className={cx(
-            'pointer-events-none sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-200 lg:pointer-events-auto',
+            'pointer-events-none sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-200 lg:hidden',
             scrolled ? 'material border-b-[0.5px] border-sep' : 'border-b-[0.5px] border-transparent bg-transparent'
           )}
         >
-          <div className={cx('mx-auto grid h-11 grid-cols-[1fr_auto_1fr] items-center px-2 lg:px-6', view === 'board' ? 'max-w-6xl' : 'max-w-3xl')}>
+          <div className="mx-auto grid h-11 max-w-3xl grid-cols-[1fr_auto_1fr] items-center px-2">
             <span />
             <p className={cx('t-headline transition-opacity duration-200', scrolled ? 'opacity-100' : 'opacity-0')} aria-hidden={!scrolled}>
               {TITLE[view]}
@@ -171,13 +183,27 @@ function Main({ onLogout }: { onLogout: () => void }) {
           </div>
         </header>
 
-        <main className={cx('mx-auto px-4 lg:px-8', view === 'board' ? 'max-w-6xl' : 'max-w-3xl')}>
+        <main
+          className={cx(
+            'mx-auto max-w-3xl px-4 lg:max-w-none lg:px-8',
+            panel && 'grid grid-cols-[minmax(0,1fr)_400px] items-start gap-8 2xl:grid-cols-[minmax(0,1fr)_460px]'
+          )}
+        >
+          <div className="min-w-0">
           {/* Large title */}
           {/* iPhone/iPad: judul besar naik ke baris navigasi (baris akun lama dihapus) */}
-          <div className="-mt-9 pb-5 lg:mt-0">
+          <div className="-mt-9 pb-5 lg:mt-0 lg:pt-7">
             {view === 'home' && <p className="t-sub font-semibold text-label2">{fmtDateLong(todayStr())}</p>}
-            <div className="flex items-center gap-2">
-              <h1 className="t-large text-grad min-w-0 flex-1 truncate pb-0.5">{bigTitle}</h1>
+            <div className="flex items-center gap-2 lg:gap-6">
+              <h1 className="t-large text-grad min-w-0 flex-1 truncate pb-0.5 lg:flex-none">{bigTitle}</h1>
+              {/* Desktop: pencarian dan filter halaman pindah ke sini (diisi TasksView/NotesView lewat portal) */}
+              <div ref={setTitleSlot} className="hidden min-w-0 flex-1 lg:block" />
+              <div className="ml-auto hidden shrink-0 items-center gap-1 lg:flex">
+                {isFetching && !isLoading && <Spinner className="h-4 w-4" />}
+                <button type="button" onClick={() => refetch()} aria-label="Muat ulang" title="Muat ulang" className="flex h-9 w-9 items-center justify-center rounded-full text-accent-text hover:bg-fill">
+                  <RefreshCw size={18} />
+                </button>
+              </div>
               <div className="flex shrink-0 items-center gap-2 lg:hidden">
                 <HeaderSummary view={view} tasks={tasks} workspace={ws} onFilter={(p) => go('tasks', ws, p)} />
                 <Menu
@@ -214,9 +240,39 @@ function Main({ onLogout }: { onLogout: () => void }) {
           )}
 
           {tasks && view === 'home' && <HomeView tasks={tasks} workspace={ws} onOpen={(id) => setSheet({ id })} onFilter={(p) => go('tasks', ws, p)} />}
-          {tasks && view === 'tasks' && <TasksView key={`${ws}-${preset.k}`} tasks={tasks} workspace={ws} preset={preset.p} onOpen={(id) => setSheet({ id })} />}
+          {tasks && view === 'tasks' && (
+            <TasksView
+              key={`${ws}-${preset.k}`}
+              tasks={tasks}
+              workspace={ws}
+              preset={preset.p}
+              onOpen={(id) => setSheet({ id })}
+              selectedId={taskPanel ? sheet?.id : undefined}
+              titleSlot={lg ? titleSlot : null}
+            />
+          )}
           {tasks && view === 'board' && <Board tasks={tasks} workspace={ws} onOpen={(id) => setSheet({ id })} />}
-          {view === 'notes' && <NotesView creating={newNote} onCreated={() => setNewNote(false)} />}
+          {view === 'notes' && <NotesView creating={newNote} onCreated={() => setNewNote(false)} titleSlot={lg ? titleSlot : null} panelSlot={panel ? panelSlot : null} />}
+          </div>
+
+          {/* Panel kanan (>=1280px): detail task/catatan, atau ringkasan kalau belum ada yang dipilih */}
+          {panel && (
+            <aside className="sticky top-6 mt-7 min-w-0" ref={view === 'notes' ? setPanelSlot : undefined}>
+              {taskPanel &&
+                (sheet ? (
+                  <TaskSheet
+                    inline
+                    key={sheet.id ?? 'new'}
+                    id={sheet.id}
+                    workspace={ws}
+                    fallback={sheet.id ? tasks?.find((t) => t.id === sheet.id) : undefined}
+                    onClose={() => setSheet(null)}
+                  />
+                ) : (
+                  tasks && <TasksInsight tasks={tasks} workspace={ws} onOpen={(id) => setSheet({ id })} onFilter={(p) => go('tasks', ws, p)} />
+                ))}
+            </aside>
+          )}
         </main>
       </div>
 
@@ -255,7 +311,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
         </button>
       </div>
 
-      {sheet && (
+      {sheet && !taskPanel && (
         <TaskSheet
           key={sheet.id ?? 'new'}
           id={sheet.id}

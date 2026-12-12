@@ -28,7 +28,7 @@ function Chip({ children, className, style }: { children: ReactNode; className?:
 /**
  * hideDue: sembunyikan tanggal kalau sudah tersirat dari nama grup (mis. grup "Hari ini").
  */
-export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: string) => void; hideDue?: boolean }) {
+export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: Task; onOpen: (id: string) => void; hideDue?: boolean; selected?: boolean }) {
   const setStatus = useSetStatus();
   const update = useUpdateTask();
   const del = useDeleteTask();
@@ -186,7 +186,7 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
 
   return (
     <div
-      className="relative overflow-hidden"
+      className="@container relative overflow-hidden"
       onContextMenu={(e) => {
         e.preventDefault();
         if (pending) return;
@@ -243,7 +243,8 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
         }}
         style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dragging ? 'none' : 'transform .35s cubic-bezier(.32,.72,0,1)' }}
         className={cx(
-          'group relative flex cursor-default items-start select-none [-webkit-touch-callout:none] touch-pan-y hover:bg-[color-mix(in_srgb,transparent,var(--label)_4%)]',
+          'group relative flex cursor-default items-start select-none [-webkit-touch-callout:none] touch-pan-y',
+          selected ? 'bg-accent/12' : 'hover:bg-[color-mix(in_srgb,transparent,var(--label)_4%)]',
           pending && 'opacity-50'
         )}
       >
@@ -274,12 +275,14 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
           </span>
         </button>
 
-        {/* Judul mulai di kiri atas; chip mengapung di kanan atas, teks judul mengalir di sebelah dan bawahnya. */}
-        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 [display:flow-root]">
+        {/* Judul mulai di kiri atas; chip mengapung di kanan atas, teks judul mengalir di sebelah dan bawahnya.
+            Baris yang lebar (>=900px) berubah jadi kolom tetap: judul | status | due | PIC | prioritas. */}
+        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 [display:flow-root] @[900px]:grid @[900px]:grid-cols-[minmax(0,1fr)_108px_128px_minmax(0,128px)_72px] @[900px]:items-start @[900px]:gap-x-4 @[900px]:pr-4">
           {/* iPhone: hanya chip status di kanan atas supaya judul tetap lega */}
           {!done && !pending && <div className="float-right mb-1 ml-3 md:hidden">{statusBtn}</div>}
           {/* Tablet/desktop: semua chip di kanan atas */}
-          {hasChips && <div className="float-right mb-1 ml-4 hidden max-w-[55%] flex-wrap justify-end gap-1.5 md:flex">{chips}</div>}
+          {hasChips && <div className="float-right mb-1 ml-4 hidden max-w-[55%] flex-wrap justify-end gap-1.5 md:flex @[900px]:!hidden">{chips}</div>}
+          <div className="min-w-0">
           <h3
             tabIndex={0}
             onKeyDown={(e) => {
@@ -300,6 +303,11 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
               {picChip}
             </div>
           )}
+          </div>
+          <div className="hidden pt-px @[900px]:block">{!done && !pending && statusBtn}</div>
+          <div className="hidden pt-px @[900px]:block">{dueChip}</div>
+          <div className="hidden min-w-0 pt-px @[900px]:block">{picChip}</div>
+          <div className="hidden pt-px @[900px]:block">{prioChip}</div>
         </div>
       </div>
 

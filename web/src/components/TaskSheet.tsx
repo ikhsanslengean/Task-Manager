@@ -20,7 +20,20 @@ const FIELD_LABEL: Record<string, string> = {
 const pick = (t: Task): TaskInput => Object.fromEntries(FIELDS.map((k) => [k, t[k]])) as TaskInput;
 
 /** Detail task (id) atau task baru (id = null), tampil sebagai sheet. */
-export function TaskSheet({ id, fallback, workspace, onClose }: { id: string | null; fallback?: Task; workspace: Workspace; onClose: () => void }) {
+export function TaskSheet({
+  id,
+  fallback,
+  workspace,
+  onClose,
+  inline = false,
+}: {
+  id: string | null;
+  fallback?: Task;
+  workspace: Workspace;
+  onClose: () => void;
+  /** Panel kanan di layar lebar: setelah menyimpan perubahan, panel tetap menampilkan task ini. */
+  inline?: boolean;
+}) {
   const isNew = !id;
   const { data, isLoading } = useTask(id);
   const task: Task | undefined = id ? (fallback ? ({ ...data, ...fallback } as Task) : data) : undefined;
@@ -60,6 +73,11 @@ export function TaskSheet({ id, fallback, workspace, onClose }: { id: string | n
           if ((f[k] ?? '') !== (base![k] ?? '')) (patch as Record<string, unknown>)[k] = f[k];
         });
         if (Object.keys(patch).length) await update.mutateAsync({ id: task!.id, patch });
+        if (inline) {
+          setForm(f);
+          setBusy(false);
+          return;
+        }
       }
       onClose();
     } catch (e) {
@@ -86,9 +104,10 @@ export function TaskSheet({ id, fallback, workspace, onClose }: { id: string | n
 
   return (
     <Sheet
+      inline={inline}
       title={isNew ? 'Task baru' : 'Detail'}
       onClose={busy ? () => {} : cancel}
-      left={<BarButton onClick={cancel}>Batal</BarButton>}
+      left={<BarButton onClick={cancel}>{inline && !isNew ? 'Tutup' : 'Batal'}</BarButton>}
       right={
         <BarButton strong disabled={busy || !valid || (!isNew && !dirty)} onClick={() => save()}>
           {busy ? <Spinner /> : isNew ? 'Tambah' : 'Simpan'}
