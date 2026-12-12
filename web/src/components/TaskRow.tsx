@@ -1,9 +1,9 @@
-import { Fragment, useCallback, useRef, useState, type ReactNode } from 'react';
-import { CalendarDays, Check, Ellipsis, Flag, Trash2, Undo2 } from 'lucide-react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { CalendarDays, Check, ChevronDown, Ellipsis, Flag, Trash2, Undo2, UserRound } from 'lucide-react';
 import { PRIORITIES, STATUSES, type Task } from '../api';
 import { useDeleteTask, useSetStatus, useUpdateTask } from '../hooks';
-import { addDays, firstLine, todayStr } from '../lib';
-import { DueText, MenuPopover, STATUS_TONE, STATUS_VAR, cx, useConfirm, type MenuItem } from './ui';
+import { addDays, dueState, firstLine, relativeDue, todayStr } from '../lib';
+import { Menu, MenuPopover, STATUS_VAR, cx, useConfirm, type MenuItem } from './ui';
 
 const ACTION_W = 78;
 /** Hanya satu baris yang terbuka (swipe) dalam satu waktu, seperti iOS. */
@@ -16,19 +16,12 @@ type Anchor = { x: number; y: number } | DOMRect;
  * iPhone: geser kanan = Selesai, geser kiri = Status / Hapus, tekan lama = menu.
  * Desktop: klik kanan = menu.
  */
-/** Baris info dengan pemisah "·" yang seragam. */
-function Meta({ items, className }: { items: ReactNode[]; className?: string }) {
-  const list = items.filter(Boolean);
-  if (!list.length) return null;
+/** Chip info kecil berlatar. */
+function Chip({ children, className, style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <div className={cx('t-foot mt-0.5 flex flex-wrap items-center gap-x-1.5 text-label2', className)}>
-      {list.map((it, i) => (
-        <Fragment key={i}>
-          {i > 0 && <span className="text-label3" aria-hidden>·</span>}
-          {it}
-        </Fragment>
-      ))}
-    </div>
+    <span style={style} className={cx('inline-flex h-[22px] max-w-full items-center gap-1 rounded-full px-2 text-[12px] leading-none font-medium whitespace-nowrap', className)}>
+      {children}
+    </span>
   );
 }
 
@@ -55,17 +48,28 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
   const done = t.status === 'Done';
   const pending = t.id.startsWith('tmp-');
   const snippet = firstLine(t.description);
-  const dueEl = t.due && !(hideDue && !done && t.due >= todayStr()) ? <DueText t={t} /> : null;
-  const statusEl = t.status === 'Progress' || t.status === 'Waiting' ? <span className={STATUS_TONE[t.status].text}>{t.status}</span> : null;
-  const prioEl =
+  const showDue = !!t.due && !(hideDue && !done && t.due >= todayStr());
+  const overdue = showDue && !done && dueState(t) === 'overdue';
+  const dueChip = showDue ? (
+    <Chip className={overdue ? 'bg-ios-red/12 text-ios-red-text' : 'bg-fill text-label2'}>
+      <CalendarDays size={12} strokeWidth={2.2} aria-hidden />
+      <span className="tabular-nums">{relativeDue(t.due)}</span>
+    </Chip>
+  ) : null;
+  const picChip = t.pic ? (
+    <Chip className="bg-fill text-label2">
+      <UserRound size={12} strokeWidth={2.2} aria-hidden />
+      <span className="max-w-40 truncate">{t.pic}</span>
+    </Chip>
+  ) : null;
+  const prioChip =
     t.priority === 'High' && !done ? (
-      <span className="inline-flex items-center gap-1 font-medium text-ios-red-text">
+      <Chip className="bg-ios-red/12 text-ios-red-text">
         <Flag size={11} strokeWidth={2.5} fill="currentColor" aria-hidden /> High
-      </span>
-    ) : t.priority === 'Low' ? (
-      <span>Low</span>
+      </Chip>
+    ) : t.priority === 'Low' && !done ? (
+      <Chip className="bg-fill text-label2">Low</Chip>
     ) : null;
-  const picEl = t.pic ? <span className="max-w-48 truncate">{t.pic}</span> : null;
 
   const close = useCallback(() => setDx(0), [setDx]);
   function settle(v: number) {
@@ -105,6 +109,34 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
     'sep',
     { label: 'Hapus', icon: <Trash2 size={17} />, destructive: true, onSelect: remove },
   ];
+
+  const statusItems: MenuItem[] = STATUSES.map((s) => ({ label: s, checked: t.status === s, onSelect: () => setStatus.mutate({ id: t.id, status: s }) }));
+  const tint = STATUS_VAR[t.status];
+  const statusBtn = (
+    <Menu
+      label={`Status: ${t.status}. Ganti status`}
+      items={statusItems}
+      className="relative inline-flex h-[24px] items-center gap-1 rounded-full pr-1.5 pl-2 text-[12px] leading-none font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      <span
+        className="pointer-events-none absolute inset-0 rounded-full"
+        style={{ background: `color-mix(in srgb, ${tint} 16%, transparent)`, boxShadow: `inset 0 0 0 0.5px color-mix(in srgb, ${tint} 40%, transparent)` }}
+        aria-hidden
+      />
+      <span className="relative h-[6px] w-[6px] rounded-full" style={{ background: tint }} aria-hidden />
+      <span className="relative" style={{ color: `var(--st-${t.status.toLowerCase()}-text)` }}>{t.status}</span>
+      <ChevronDown size={12} strokeWidth={2.5} className="relative text-label2" aria-hidden />
+    </Menu>
+  );
+  const moreBtn = (
+    <Menu
+      label={`Lainnya: ${t.title}`}
+      items={items}
+      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-fill text-label2 transition hover:text-label focus-visible:outline-2 focus-visible:outline-accent"
+    >
+      <Ellipsis size={16} strokeWidth={2.5} />
+    </Menu>
+  );
 
   /* ---------------------------------------------------------------- gesture sentuh */
   function onPointerDown(e: React.PointerEvent) {
@@ -218,7 +250,7 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
         }}
         style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dragging ? 'none' : 'transform .35s cubic-bezier(.32,.72,0,1)' }}
         className={cx(
-          'relative flex cursor-default items-start select-none [-webkit-touch-callout:none] touch-pan-y hover:bg-[color-mix(in_srgb,transparent,var(--label)_4%)]',
+          'group relative flex cursor-default items-start select-none [-webkit-touch-callout:none] touch-pan-y hover:bg-[color-mix(in_srgb,transparent,var(--label)_4%)]',
           pending && 'opacity-50'
         )}
       >
@@ -236,7 +268,7 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
             e.stopPropagation();
             toggleDone();
           }}
-          className="ml-3 flex h-11 w-9 shrink-0 items-start justify-center pt-[11px] focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent"
+          className="ml-3 flex h-11 w-9 shrink-0 items-start justify-center pt-3 focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent"
         >
           <span
             className={cx(
@@ -249,23 +281,38 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
           </span>
         </button>
 
-        <div className="row-sep ml-1 flex min-w-0 flex-1 gap-4 border-b-[0.5px] border-sep py-[11px] pr-4">
+        <div className="row-sep ml-1 flex min-w-0 flex-1 gap-3 border-b-[0.5px] border-sep py-3 pr-3">
           <div className="min-w-0 flex-1">
-            <button type="button" className="block w-full text-left focus-visible:outline-none focus-visible:underline" tabIndex={0}>
-              <span className={cx('t-body lg:t-sub block', done || checking ? 'text-label2' : 'text-label')}>{t.title}</span>
-            </button>
-            {snippet && !done && <p className="t-sub lg:t-foot mt-0.5 truncate text-label2">{snippet}</p>}
-            {/* iPhone: semua info dalam satu baris */}
-            <Meta className="lg:hidden" items={[dueEl, statusEl, prioEl, picEl]} />
-            {/* Desktop: tanggal dan PIC pindah ke kolom kanan */}
-            <Meta className="hidden lg:flex" items={[statusEl, prioEl]} />
-          </div>
-          {(dueEl || picEl) && (
-            <div className="t-foot hidden shrink-0 flex-col items-end gap-0.5 pt-px text-right text-label2 lg:flex">
-              {dueEl}
-              {picEl}
+            <div className="flex items-start gap-2">
+              <button type="button" className="block min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:underline" tabIndex={0}>
+                <span className={cx('t-body block leading-snug font-semibold lg:text-[15px]', done || checking ? 'text-label2 line-through decoration-label3' : 'text-label')}>{t.title}</span>
+              </button>
+              {/* iPhone: tombol Lainnya di ujung kanan baris judul */}
+              {!pending && <div className="-mt-0.5 md:hidden">{moreBtn}</div>}
             </div>
-          )}
+            {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
+            {/* iPhone: semua info sebagai chip; status bisa diketuk */}
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 md:hidden">
+              {!done && !pending && statusBtn}
+              {dueChip}
+              {prioChip}
+              {picChip}
+            </div>
+            {/* Tablet/desktop: chip prioritas saja; info lain di kolom kanan */}
+            {prioChip && <div className="mt-2 hidden flex-wrap gap-1.5 md:flex">{prioChip}</div>}
+          </div>
+          <div className="hidden shrink-0 flex-col items-end justify-between gap-2 md:flex">
+            <div className="flex flex-col items-end gap-1">
+              {dueChip}
+              {picChip}
+            </div>
+            {!pending && (
+              <div className="flex items-center gap-1.5 transition-opacity lg:opacity-60 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
+                {!done && statusBtn}
+                {moreBtn}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
