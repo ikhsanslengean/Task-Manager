@@ -24,7 +24,11 @@ function doGet() {
 
 function handleTelegramUpdate_(e, update) {
   var secret = (e.parameter && e.parameter.secret) || '';
-  if (!secret || secret !== prop_('WEBHOOK_SECRET')) return json_({ ok: false });
+  if (!secret || secret !== prop_('WEBHOOK_SECRET')) {
+    diag_('webhook', 'DITOLAK: secret di URL tidak cocok dengan WEBHOOK_SECRET (jalankan setWebhook lagi)');
+    return json_({ ok: false });
+  }
+  diag_('webhook', 'diterima update ' + update.update_id);
   try {
     handleUpdate_(update);
   } catch (err) {

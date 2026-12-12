@@ -13,6 +13,16 @@ function tg_(method, payload) {
     // "message is not modified" bukan error sungguhan
     if (String(out.description || '').indexOf('not modified') >= 0) return out;
     Logger.log('Telegram ' + method + ' gagal: ' + res.getContentText());
+    diag_('tg', method + ' gagal: ' + (out.description || res.getResponseCode()));
+    // Kalau format HTML ditolak, kirim ulang sebagai teks polos supaya pesan tetap sampai.
+    if (payload && payload.parse_mode && /parse|entit|tag/i.test(String(out.description || ''))) {
+      var plain = {};
+      Object.keys(payload).forEach(function (k) {
+        if (k !== 'parse_mode') plain[k] = payload[k];
+      });
+      plain.text = String(payload.text || '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      return tg_(method, plain);
+    }
   }
   return out;
 }

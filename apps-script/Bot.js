@@ -29,9 +29,11 @@ function handleUpdate_(update) {
   var msg = update.message || update.edited_message;
   if (!msg || !msg.text) return;
   if (String(msg.chat.id) !== allowed) {
+    diag_('chat', 'chat ' + msg.chat.id + ' bukan CHAT_ID');
     tg_('sendMessage', { chat_id: msg.chat.id, text: 'Bot ini pribadi. Chat id kamu: ' + msg.chat.id });
     return;
   }
+  diag_('chat', 'memproses: ' + msg.text.slice(0, 40));
   handleText_(msg.text.trim(), msg);
 }
 

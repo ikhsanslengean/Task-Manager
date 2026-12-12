@@ -56,7 +56,7 @@ var PRI_EMOJI = { High: '🔴', Medium: '🟠', Low: '⚪' };
 var WORK_HOURS = { start: 7, end: 21 };
 
 function prop_(key, required) {
-  var v = PropertiesService.getScriptProperties().getProperty(key);
+  var v = String(PropertiesService.getScriptProperties().getProperty(key) || '').trim();
   if (required && !v) throw new Error('Script Property ' + key + ' belum diisi');
   return v || '';
 }
@@ -67,4 +67,11 @@ function ss_() {
   var id = prop_('SPREADSHEET_ID');
   SS_CACHE_ = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
   return SS_CACHE_;
+}
+
+/** Catatan diagnosa singkat (6 jam) untuk webhookInfo, tanpa isi rahasia. */
+function diag_(key, text) {
+  try {
+    CacheService.getScriptCache().put('diag:' + key, nowIso_() + '  ' + String(text).slice(0, 200), 21600);
+  } catch (e) {}
 }

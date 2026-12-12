@@ -57,6 +57,10 @@ function setWebhook() {
 }
 
 /** Status webhook tanpa menampilkan secret, aman untuk disalin ke orang lain. */
+function diagGet_(key) {
+  return CacheService.getScriptCache().get('diag:' + key);
+}
+
 function webhookInfo() {
   var r = (tg_('getWebhookInfo', {}) || {}).result || {};
   var expected = prop_('WEBAPP_URL') + '?secret=' + encodeURIComponent(prop_('WEBHOOK_SECRET'));
@@ -68,6 +72,10 @@ function webhookInfo() {
       'antrian pesan     : ' + (r.pending_update_count || 0),
       'error terakhir    : ' + (r.last_error_message || '-') + ' (' + last + ')',
       'CHAT_ID terisi    : ' + (prop_('CHAT_ID') ? 'ya' : 'TIDAK'),
+      '',
+      'pesan masuk terakhir : ' + (diagGet_('webhook') || '-'),
+      'pengirim terakhir    : ' + (diagGet_('chat') || '-'),
+      'gagal kirim terakhir : ' + (diagGet_('tg') || '-'),
     ].join('\n')
   );
 }
