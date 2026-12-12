@@ -2,9 +2,10 @@
 @import "@fontsource-variable/inter";
 
 /*
- * Gaya Apple (Human Interface Guidelines).
+ * Gaya Apple (Human Interface Guidelines) + arah "Liquid Glass + aurora".
  * Font: SF Pro lewat font sistem di perangkat Apple; Inter di perangkat lain (SF Pro tidak boleh di-bundle).
- * Warna: warna sistem iOS, light & dark mengikuti pengaturan perangkat.
+ * Warna: latar aurora lembut, permukaan kaca tembus pandang, warna status yang jelas,
+ * light & dark mengikuti pengaturan perangkat. Teks selalu di atas permukaan yang cukup kontras.
  */
 
 @theme {
@@ -33,13 +34,22 @@
   --color-ios-orange-text: var(--orange-text);
   --color-ios-green-text: var(--green-text);
   --color-ios-indigo-text: var(--indigo-text);
+  --color-st-todo: var(--st-todo);
+  --color-st-progress: var(--st-progress);
+  --color-st-waiting: var(--st-waiting);
+  --color-st-done: var(--st-done);
+  --color-st-todo-text: var(--st-todo-text);
+  --color-st-progress-text: var(--st-progress-text);
+  --color-st-waiting-text: var(--st-waiting-text);
+  --color-st-done-text: var(--st-done-text);
+  --color-accent2: var(--accent2);
 }
 
 :root {
   color-scheme: light dark;
-  --bg: #f2f2f7;
-  --card: #ffffff;
-  --bg-elev: #f2f2f7;
+  --bg: #eef0fa;
+  --card: rgba(255, 255, 255, 0.74);
+  --bg-elev: #f4f5fb;
   --card-elev: #ffffff;
   --label: #000000;
   --label2: rgba(60, 60, 67, 0.6);
@@ -47,9 +57,26 @@
   --sep: rgba(60, 60, 67, 0.29);
   --fill: rgba(118, 118, 128, 0.12);
   --seg: #ffffff;
-  --material: rgba(249, 249, 249, 0.82);
-  --menu: rgba(250, 250, 250, 0.92);
-  --sidebar: #fafafc;
+  --material: rgba(255, 255, 255, 0.6);
+  --menu: rgba(252, 252, 255, 0.9);
+  --sidebar: rgba(255, 255, 255, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-shade: rgba(31, 38, 135, 0.08);
+
+  /* Warna status */
+  --st-todo: #3b82f6;
+  --st-progress: #8b5cf6;
+  --st-waiting: #ff9500;
+  --st-done: #10c99a;
+  --st-todo-text: #1d5fd6;
+  --st-progress-text: #6d3fd9;
+  --st-waiting-text: #c25400;
+  --st-done-text: #0a7d60;
+
+  /* Aurora (Work: biru-ungu-magenta) */
+  --aurora-1: rgba(79, 124, 255, 0.34);
+  --aurora-2: rgba(168, 85, 247, 0.28);
+  --aurora-3: rgba(236, 72, 153, 0.2);
 
   --blue: #007aff;
   --green: #34c759;
@@ -65,30 +92,50 @@
   --green-text: #248a3d;
   --indigo-text: #3634a3;
 
-  --accent: var(--blue);
-  --accent-text: #0062cc;
+  --accent: #4f6bff;
+  --accent2: #9b5cf6;
+  --accent-text: #3a52e0;
 }
 
 [data-ws="personal"] {
-  --accent: #248a3d;
-  --accent-text: #248a3d;
+  --accent: #0fa97f;
+  --accent2: #06b6d4;
+  --accent-text: #0a7d60;
+  --aurora-1: rgba(16, 201, 154, 0.3);
+  --aurora-2: rgba(6, 182, 212, 0.26);
+  --aurora-3: rgba(132, 204, 22, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --bg-elev: #1c1c1e;
-    --card-elev: #2c2c2e;
+    --bg: #05060f;
+    --card: rgba(30, 32, 48, 0.62);
+    --bg-elev: #12131f;
+    --card-elev: #1d1f2e;
     --label: #ffffff;
     --label2: rgba(235, 235, 245, 0.6);
     --label3: rgba(235, 235, 245, 0.3);
     --sep: rgba(84, 84, 88, 0.65);
     --fill: rgba(118, 118, 128, 0.24);
     --seg: #636366;
-    --material: rgba(29, 29, 31, 0.82);
-    --menu: rgba(44, 44, 46, 0.92);
-    --sidebar: #1c1c1e;
+    --material: rgba(20, 22, 36, 0.55);
+    --menu: rgba(36, 38, 56, 0.9);
+    --sidebar: rgba(16, 18, 30, 0.5);
+    --glass-edge: rgba(255, 255, 255, 0.1);
+    --glass-shade: rgba(0, 0, 0, 0.35);
+
+    --st-todo: #4c8dff;
+    --st-progress: #a78bfa;
+    --st-waiting: #ffa630;
+    --st-done: #2ee6b4;
+    --st-todo-text: #7fb0ff;
+    --st-progress-text: #c4b1ff;
+    --st-waiting-text: #ffbe63;
+    --st-done-text: #5cf0c6;
+
+    --aurora-1: rgba(64, 104, 255, 0.36);
+    --aurora-2: rgba(147, 51, 234, 0.32);
+    --aurora-3: rgba(219, 39, 119, 0.24);
 
     --blue: #0a84ff;
     --green: #30d158;
@@ -102,11 +149,17 @@
     --green-text: #30db5b;
     --indigo-text: #a5a3ff;
 
-    --accent-text: #409cff;
+    --accent: #5b7cff;
+    --accent2: #a66bff;
+    --accent-text: #8fa6ff;
   }
   [data-ws="personal"] {
-    --accent: #30d158;
-    --accent-text: #30db5b;
+    --accent: #14c997;
+    --accent2: #22d3ee;
+    --accent-text: #5cf0c6;
+    --aurora-1: rgba(20, 201, 151, 0.3);
+    --aurora-2: rgba(34, 211, 238, 0.26);
+    --aurora-3: rgba(132, 204, 22, 0.14);
   }
 }
 
@@ -131,8 +184,34 @@
 
 @utility material {
   background-color: var(--material);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+
+/* Kaca: buram + tepi berkilau + bayangan lembut */
+@utility glass {
+  background-color: var(--material);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: inset 0 1px 0 var(--glass-edge), inset 0 0 0 0.5px var(--glass-edge), 0 8px 32px var(--glass-shade);
+}
+
+/* Gradasi aksen workspace (tombol utama, item aktif) */
+@utility bg-accent-grad {
+  background-image: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+
+/* Pendar halus warna aksen */
+@utility glow {
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Teks gradasi (judul besar) */
+@utility text-grad {
+  background-image: linear-gradient(100deg, var(--label) 30%, var(--accent) 75%, var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 html {
@@ -148,6 +227,46 @@ body,
 body {
   -webkit-tap-highlight-color: transparent;
 }
+/* Latar aurora: tiga cahaya lembut yang bergeser sangat pelan, di belakang semua konten */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.aurora::before,
+.aurora::after,
+.aurora > span {
+  content: "";
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+.aurora::before {
+  top: -30vmax;
+  left: -20vmax;
+  background: radial-gradient(closest-side, var(--aurora-1), transparent);
+  animation: aurora-a 28s ease-in-out infinite alternate;
+}
+.aurora::after {
+  top: -10vmax;
+  right: -30vmax;
+  background: radial-gradient(closest-side, var(--aurora-2), transparent);
+  animation: aurora-b 34s ease-in-out infinite alternate;
+}
+.aurora > span {
+  bottom: -40vmax;
+  left: 10vmax;
+  background: radial-gradient(closest-side, var(--aurora-3), transparent);
+  animation: aurora-c 40s ease-in-out infinite alternate;
+}
+@keyframes aurora-a { to { transform: translate(18vmax, 12vmax) scale(1.15); } }
+@keyframes aurora-b { to { transform: translate(-16vmax, 18vmax) scale(0.9); } }
+@keyframes aurora-c { to { transform: translate(14vmax, -14vmax) scale(1.1); } }
+
 input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.6;
 }
@@ -157,6 +276,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 @keyframes pop-in { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes menu-in { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes check-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+@keyframes check-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--st-done) 70%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes ring-in { from { stroke-dashoffset: var(--ring-len); } }
 @keyframes shake {
   0%, 100% { transform: none; }
   20% { transform: translateX(-12px); }
@@ -167,4 +288,5 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .aurora::before, .aurora::after, .aurora > span { animation: none !important; }
 }

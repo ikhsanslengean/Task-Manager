@@ -14,7 +14,7 @@ import {
 import { STATUSES, type Status, type Task, type Workspace } from '../api';
 import { useSetStatus } from '../hooks';
 import { byUrgency, firstLine } from '../lib';
-import { DueText, PriorityMark, STATUS_TONE, cx } from './ui';
+import { DueText, PriorityMark, STATUS_TONE, STATUS_VAR, cx } from './ui';
 
 /** Tampilan kolom ala Reminders: seret kartu untuk mengubah status. */
 export function Board({ tasks, workspace, onOpen }: { tasks: Task[]; workspace: Workspace; onOpen: (id: string) => void }) {
@@ -90,13 +90,14 @@ function Column({ status, tasks, onOpen }: { status: Status; tasks: Task[]; onOp
     <section
       ref={setNodeRef}
       aria-label={status}
-      className={cx(
-        'flex w-[84vw] max-w-80 shrink-0 snap-start flex-col rounded-[14px] bg-fill p-2 transition-shadow sm:w-72 lg:w-auto lg:max-w-none',
-        isOver && 'ring-2 ring-accent ring-inset'
-      )}
+      style={{
+        background: `linear-gradient(180deg, color-mix(in srgb, ${STATUS_VAR[status]} 16%, transparent), color-mix(in srgb, ${STATUS_VAR[status]} 4%, transparent) 60%)`,
+        boxShadow: `inset 0 0 0 0.5px color-mix(in srgb, ${STATUS_VAR[status]} 35%, transparent)${isOver ? `, 0 0 0 2px ${STATUS_VAR[status]}, 0 0 24px color-mix(in srgb, ${STATUS_VAR[status]} 40%, transparent)` : ''}`,
+      }}
+      className="flex w-[84vw] max-w-80 shrink-0 snap-start flex-col rounded-[18px] p-2 transition-shadow sm:w-72 lg:w-auto lg:max-w-none"
     >
       <header className="flex items-center gap-2 px-2 pt-1 pb-2.5">
-        <span className={cx('h-2.5 w-2.5 rounded-full', STATUS_TONE[status].dot)} />
+        <span className={cx('h-2.5 w-2.5 rounded-full', STATUS_TONE[status].dot)} style={{ boxShadow: `0 0 8px ${STATUS_VAR[status]}` }} />
         <h2 className="t-headline lg:t-sub">{status}</h2>
         <span className="t-sub ml-auto text-label2 tabular-nums">{tasks.length}</span>
       </header>
@@ -136,7 +137,7 @@ function CardBody({ t, lifted }: { t: Task; lifted?: boolean }) {
   const snippet = firstLine(t.description);
   const done = t.status === 'Done';
   return (
-    <div className={cx('cursor-grab rounded-[10px] bg-card p-3 text-left active:cursor-grabbing', lifted ? 'shadow-[0_16px_40px_rgba(0,0,0,.25)]' : 'shadow-[0_1px_2px_rgba(0,0,0,.06)]')}>
+    <div className={cx('cursor-grab rounded-[12px] bg-card p-3 text-left backdrop-blur-md active:cursor-grabbing', lifted ? 'shadow-[0_16px_40px_rgba(0,0,0,.25)]' : 'shadow-[inset_0_0_0_0.5px_var(--glass-edge),0_2px_10px_var(--glass-shade)]')}>
       <p className={cx('t-sub font-medium', done ? 'text-label2 line-through' : 'text-label')}>
         <PriorityMark p={t.priority} />
         {t.title}

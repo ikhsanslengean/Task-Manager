@@ -8,17 +8,25 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 /* ================================================================ warna semantik */
 
+/** Warna utama tiap status (CSS variable), untuk garis, cincin, dan kolom Board. */
+export const STATUS_VAR: Record<Status, string> = {
+  Todo: 'var(--st-todo)',
+  Progress: 'var(--st-progress)',
+  Waiting: 'var(--st-waiting)',
+  Done: 'var(--st-done)',
+};
+
 export const STATUS_TONE: Record<Status, { dot: string; text: string }> = {
-  Todo: { dot: 'bg-ios-gray', text: 'text-label2' },
-  Progress: { dot: 'bg-ios-indigo', text: 'text-ios-indigo-text' },
-  Waiting: { dot: 'bg-ios-orange', text: 'text-ios-orange-text' },
-  Done: { dot: 'bg-ios-green', text: 'text-ios-green-text' },
+  Todo: { dot: 'bg-st-todo', text: 'text-st-todo-text' },
+  Progress: { dot: 'bg-st-progress', text: 'text-st-progress-text' },
+  Waiting: { dot: 'bg-st-waiting', text: 'text-st-waiting-text' },
+  Done: { dot: 'bg-st-done', text: 'text-st-done-text' },
 };
 
 export function StatusLabel({ s }: { s: Status }) {
   return (
     <span className={cx('inline-flex items-center gap-1', STATUS_TONE[s].text)}>
-      <span className={cx('h-[7px] w-[7px] rounded-full', STATUS_TONE[s].dot)} />
+      <span className={cx('h-[7px] w-[7px] rounded-full', STATUS_TONE[s].dot)} style={{ boxShadow: `0 0 6px ${STATUS_VAR[s]}` }} />
       {s}
     </span>
   );
@@ -28,7 +36,11 @@ export function StatusLabel({ s }: { s: Status }) {
 export function PriorityMark({ p }: { p: Priority }) {
   if (p !== 'High') return null;
   return (
-    <span className="mr-1 font-bold text-ios-red-text" aria-label="Prioritas High" title="Prioritas High">
+    <span
+      className="mr-1.5 inline-flex -translate-y-px items-center rounded-[6px] bg-gradient-to-br from-[#ff3b5c] to-[#d946ef] px-1.5 align-middle text-[11px] leading-[17px] font-bold text-white shadow-[0_2px_10px_rgba(255,59,92,.45)]"
+      aria-label="Prioritas High"
+      title="Prioritas High"
+    >
       !!!
     </span>
   );
@@ -55,7 +67,7 @@ export function Button({ variant = 'filled', size = 'md', className, ...rest }: 
     lg: 't-headline h-[50px] rounded-[14px] px-5',
   }[size];
   const v = {
-    filled: 'bg-accent font-semibold text-white hover:brightness-110',
+    filled: 'bg-accent-grad glow font-semibold text-white hover:brightness-110',
     tinted: 'bg-accent/15 font-semibold text-accent-text hover:bg-accent/20',
     gray: 'bg-fill font-medium text-label hover:brightness-95',
     plain: 'text-accent-text hover:opacity-70',
@@ -112,14 +124,20 @@ export function Group({
       {header && (
         <h2 className={cx('mb-1.5 flex items-baseline gap-2 px-4', big ? 't-title3 font-bold text-label' : 't-foot uppercase text-label2')}>{header}</h2>
       )}
-      <div className="overflow-hidden rounded-[10px] bg-card [&>*:last-child_.row-sep]:border-b-0">{children}</div>
+      <div className="overflow-hidden rounded-[14px] bg-card shadow-[inset_0_0_0_0.5px_var(--glass-edge),0_4px_24px_var(--glass-shade)] [&>*:last-child_.row-sep]:border-b-0">
+        {children}
+      </div>
       {footer && <div className="t-foot mt-1.5 px-4 text-label2">{footer}</div>}
     </section>
   );
 }
 
 export function IconSquare({ bg, children }: { bg: string; children: ReactNode }) {
-  return <span className={cx('flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] text-white', bg)}>{children}</span>;
+  return (
+    <span className={cx('flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[8px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]', bg)}>
+      {children}
+    </span>
+  );
 }
 
 /** Baris ala Settings: ikon berwarna, label, nilai di kanan, chevron. Garis pemisah menjorok seperti iOS. */
@@ -486,7 +504,7 @@ export function Sheet({
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/35 animate-[fade-in_.25s]" onClick={onClose} />
       <div
-        className="sheet relative flex h-[calc(100dvh-max(env(safe-area-inset-top),10px)-10px)] w-full flex-col overflow-hidden rounded-t-[12px] bg-bg text-label shadow-2xl transition-transform duration-300 animate-[sheet-up_.38s_cubic-bezier(.32,.72,0,1)] md:h-auto md:max-h-[min(880px,88dvh)] md:max-w-[560px] md:rounded-[14px] md:animate-[pop-in_.22s_ease-out]"
+        className="sheet relative flex h-[calc(100dvh-max(env(safe-area-inset-top),10px)-10px)] w-full flex-col overflow-hidden rounded-t-[16px] bg-bg text-label shadow-2xl transition-transform duration-300 animate-[sheet-up_.38s_cubic-bezier(.32,.72,0,1)] md:h-auto md:max-h-[min(880px,88dvh)] md:max-w-[560px] md:rounded-[14px] md:animate-[pop-in_.22s_ease-out]"
         style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}
       >
         <header

@@ -3,7 +3,7 @@ import { CalendarDays, Check, Ellipsis, Trash2, Undo2 } from 'lucide-react';
 import { PRIORITIES, STATUSES, type Task } from '../api';
 import { useDeleteTask, useSetStatus, useUpdateTask } from '../hooks';
 import { addDays, firstLine, todayStr } from '../lib';
-import { DueText, MenuPopover, PriorityMark, StatusLabel, cx, useConfirm, type MenuItem } from './ui';
+import { DueText, MenuPopover, PriorityMark, STATUS_VAR, StatusLabel, cx, useConfirm, type MenuItem } from './ui';
 
 const ACTION_W = 78;
 /** Hanya satu baris yang terbuka (swipe) dalam satu waktu, seperti iOS. */
@@ -152,7 +152,7 @@ export function TaskRow({ t, onOpen }: { t: Task; onOpen: (id: string) => void }
             toggleDone();
           }}
           style={{ width: dx }}
-          className={cx('t-foot absolute inset-y-0 left-0 flex flex-col items-start justify-center gap-0.5 pl-5 font-medium text-white', done ? 'bg-ios-gray' : 'bg-ios-green')}
+          className={cx('t-foot absolute inset-y-0 left-0 flex flex-col items-start justify-center gap-0.5 pl-5 font-medium text-white', done ? 'bg-ios-gray' : 'bg-gradient-to-r from-[#10b981] to-[#14c9b4]')}
         >
           {done ? <Undo2 size={20} /> : <Check size={20} strokeWidth={2.5} />}
           {done ? 'Buka' : 'Selesai'}
@@ -167,7 +167,7 @@ export function TaskRow({ t, onOpen }: { t: Task; onOpen: (id: string) => void }
           >
             <Ellipsis size={20} /> Lainnya
           </button>
-          <button type="button" onClick={remove} className="t-foot flex flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden bg-ios-red font-medium text-white">
+          <button type="button" onClick={remove} className="t-foot flex flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden bg-gradient-to-br from-[#ff3b5c] to-[#e11d48] font-medium text-white">
             <Trash2 size={20} /> Hapus
           </button>
         </div>
@@ -188,10 +188,17 @@ export function TaskRow({ t, onOpen }: { t: Task; onOpen: (id: string) => void }
         }}
         style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dragging ? 'none' : 'transform .35s cubic-bezier(.32,.72,0,1)' }}
         className={cx(
-          'relative flex cursor-default items-start bg-card select-none [-webkit-touch-callout:none] touch-pan-y hover:bg-[color-mix(in_srgb,var(--card),var(--label)_3%)]',
+          'relative flex cursor-default items-start select-none [-webkit-touch-callout:none] touch-pan-y hover:bg-[color-mix(in_srgb,transparent,var(--label)_4%)]',
           pending && 'opacity-50'
         )}
       >
+        {!done && (
+          <span
+            className="absolute top-2.5 bottom-2.5 left-0 w-[3px] rounded-r-full"
+            style={{ background: STATUS_VAR[t.status], boxShadow: `0 0 8px ${STATUS_VAR[t.status]}` }}
+            aria-hidden
+          />
+        )}
         <button
           type="button"
           aria-label={done ? `Buka lagi: ${t.title}` : `Tandai selesai: ${t.title}`}
@@ -204,8 +211,10 @@ export function TaskRow({ t, onOpen }: { t: Task; onOpen: (id: string) => void }
           <span
             className={cx(
               'flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors',
-              done || checking ? 'bg-accent' : 'border-[1.5px] border-label3'
+              done || checking ? 'bg-st-done' : 'border-[1.5px]',
+              checking && 'animate-[check-glow_.6s_ease-out]'
             )}
+            style={done || checking ? undefined : { borderColor: `color-mix(in srgb, ${STATUS_VAR[t.status]} 65%, transparent)` }}
           >
             {(done || checking) && <Check size={13} strokeWidth={3.5} className="text-white animate-[check-pop_.3s_ease-out]" />}
           </span>

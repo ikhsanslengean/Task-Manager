@@ -51,8 +51,11 @@ export function PinScreen({ onOk }: { onOk: () => void }) {
   const dots = Math.max(4, pin.length);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-bg px-6 py-10 text-label">
-      <img src="/favicon.svg" alt="" className="h-16 w-16 rounded-[15px] shadow-[0_4px_14px_rgba(0,0,0,.15)]" />
+    <main className="relative flex min-h-dvh flex-col items-center justify-center px-6 py-10 text-label [&>*:not(.aurora)]:relative">
+      <div className="aurora" aria-hidden="true">
+        <span />
+      </div>
+      <img src="/favicon.svg" alt="" className="relative h-16 w-16 rounded-[15px] shadow-[0_8px_30px_rgba(79,107,255,.45)]" />
       <h1 className="t-title2 mt-4">Task Manager</h1>
       <p className="t-sub mt-1 text-label2">{DEMO_MODE ? 'Mode demo: masukkan PIN apa saja' : 'Masukkan PIN'}</p>
 
@@ -95,7 +98,7 @@ function Key({ d, onPress }: { d: string; onPress: (d: string) => void }) {
       type="button"
       onClick={() => onPress(d)}
       aria-label={d}
-      className="flex h-[78px] w-[78px] flex-col items-center justify-center rounded-full bg-fill text-label transition-colors duration-75 active:bg-label3 focus-visible:outline-2 focus-visible:outline-accent"
+      className="flex h-[78px] w-[78px] flex-col items-center justify-center relative rounded-full glass text-label transition-colors duration-75 active:bg-accent/30 focus-visible:outline-2 focus-visible:outline-accent"
     >
       <span className="text-[34px] leading-none font-normal">{d}</span>
       <span className="mt-0.5 h-3 text-[10px] font-semibold tracking-[0.15em] text-label2">{LETTERS[d] || ''}</span>

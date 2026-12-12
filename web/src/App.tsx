@@ -100,9 +100,12 @@ function Main({ onLogout }: { onLogout: () => void }) {
   const bigTitle = view === 'home' ? greeting() : TITLE[view];
 
   return (
-    <div data-ws={ws} className="min-h-dvh bg-bg text-label">
+    <div data-ws={ws} className="relative min-h-dvh text-label">
+      <div className="aurora" aria-hidden="true">
+        <span />
+      </div>
       {/* ------------------------------------------------ sidebar (iPad / desktop) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r-[0.5px] border-sep bg-[var(--sidebar)] lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col glass bg-[var(--sidebar)] lg:flex">
         <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
           <img src="/favicon.svg" alt="" className="h-8 w-8 rounded-[8px]" />
           <span className="t-headline">Task Manager</span>
@@ -122,7 +125,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
                 aria-current={active ? 'page' : undefined}
                 className={cx(
                   'flex w-full items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-accent',
-                  active ? 'bg-accent font-medium text-white' : 'text-label hover:bg-fill'
+                  active ? 'bg-accent-grad glow font-medium text-white' : 'text-label hover:bg-fill'
                 )}
               >
                 <span className={cx('flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-white', active ? 'bg-white/20' : n.color)}>
@@ -144,12 +147,12 @@ function Main({ onLogout }: { onLogout: () => void }) {
         </div>
       </aside>
 
-      <div className="pb-[calc(env(safe-area-inset-bottom)+72px)] lg:pb-12 lg:pl-[264px]">
+      <div className="relative z-[1] pb-[calc(env(safe-area-inset-bottom)+96px)] lg:pb-12 lg:pl-[264px]">
         {/* ------------------------------------------------ navigation bar */}
         <header
           className={cx(
             'sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-200',
-            scrolled ? 'material border-b-[0.5px] border-sep' : 'border-b-[0.5px] border-transparent bg-bg'
+            scrolled ? 'material border-b-[0.5px] border-sep' : 'border-b-[0.5px] border-transparent bg-transparent'
           )}
         >
           <div className={cx('mx-auto grid h-11 grid-cols-[1fr_auto_1fr] items-center px-2 lg:px-6', view === 'board' ? 'max-w-6xl' : 'max-w-3xl')}>
@@ -181,9 +184,9 @@ function Main({ onLogout }: { onLogout: () => void }) {
                 onClick={add}
                 aria-label={addLabel}
                 title={`${addLabel} (N)`}
-                className="flex h-11 w-11 items-center justify-center text-accent-text hover:opacity-70 active:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
+                className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent-grad glow text-white transition hover:brightness-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <Plus size={26} strokeWidth={2} />
+                <Plus size={22} strokeWidth={2.4} />
               </button>
             </div>
           </div>
@@ -193,7 +196,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
           {/* Large title */}
           <div className="pb-5">
             {view === 'home' && <p className="t-sub font-semibold text-label2">{fmtDateLong(todayStr())}</p>}
-            <h1 className="t-large">{bigTitle}</h1>
+            <h1 className="t-large text-grad pb-0.5">{bigTitle}</h1>
             <Segmented className="mt-3 lg:hidden" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
           </div>
 
@@ -219,8 +222,8 @@ function Main({ onLogout }: { onLogout: () => void }) {
       </div>
 
       {/* ------------------------------------------------ tab bar (iPhone) */}
-      <nav className="material fixed inset-x-0 bottom-0 z-30 border-t-[0.5px] border-sep pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Menu">
-        <div className="mx-auto flex max-w-lg">
+      <nav className="glass fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-30 mx-auto max-w-md rounded-[28px] lg:hidden" aria-label="Menu">
+        <div className="flex p-1.5">
           {nav.map((n) => {
             const active = view === n.id;
             return (
@@ -229,9 +232,12 @@ function Main({ onLogout }: { onLogout: () => void }) {
                 type="button"
                 onClick={() => go(n.id)}
                 aria-current={active ? 'page' : undefined}
-                className={cx('flex h-[50px] flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium', active ? 'text-accent-text' : 'text-label2')}
+                className={cx(
+                  'flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10px] font-medium transition-colors',
+                  active ? 'bg-accent/15 text-accent-text' : 'text-label2'
+                )}
               >
-                <n.icon size={24} strokeWidth={active ? 2.2 : 1.75} />
+                <n.icon size={23} strokeWidth={active ? 2.2 : 1.75} />
                 {n.label}
               </button>
             );

@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, CalendarClock, CalendarDays, CheckCircle2, Sparkles } from 'lucide-react';
 import { STATUSES, type Task, type Workspace } from '../api';
 import { addDays, byUrgency, dayOf, isActive, todayStr } from '../lib';
 import { TaskRow } from './TaskRow';
 import type { Preset } from './TasksView';
-import { Empty, Group, Row, STATUS_TONE, cx } from './ui';
+import { Empty, Group, Row, STATUS_TONE, STATUS_VAR, cx } from './ui';
 
 export function HomeView({
   tasks,
@@ -41,10 +41,10 @@ export function HomeView({
   return (
     <div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SmartCard icon={<CalendarDays size={18} />} color="bg-ios-blue" label="Hari ini" value={dueToday.length} onClick={() => onFilter({ time: 'today' })} />
-        <SmartCard icon={<CalendarClock size={18} />} color="bg-ios-indigo" label="7 hari" value={scheduled.length} onClick={() => onFilter({ time: 'week' })} />
-        <SmartCard icon={<AlertTriangle size={18} />} color="bg-ios-red" label="Overdue" value={overdue.length} onClick={() => onFilter({ time: 'overdue' })} />
-        <SmartCard icon={<CheckCircle2 size={18} />} color="bg-ios-gray" label="Selesai 7 hari" value={done7.length} onClick={() => onFilter({ status: 'Done', time: 'recent' })} />
+        <SmartCard icon={<CalendarDays size={18} />} grad="from-[#2563eb] to-[#0891b2]" glow="rgba(59,130,246,.45)" label="Hari ini" value={dueToday.length} onClick={() => onFilter({ time: 'today' })} />
+        <SmartCard icon={<CalendarClock size={18} />} grad="from-[#4f46e5] to-[#9333ea]" glow="rgba(129,90,246,.45)" label="7 hari" value={scheduled.length} onClick={() => onFilter({ time: 'week' })} />
+        <SmartCard icon={<AlertTriangle size={18} />} grad="from-[#e11d48] to-[#ea580c]" glow="rgba(255,70,80,.45)" label="Overdue" value={overdue.length} onClick={() => onFilter({ time: 'overdue' })} />
+        <SmartCard icon={<CheckCircle2 size={18} />} grad="from-[#059669] to-[#0d9488]" glow="rgba(16,185,129,.45)" label="Selesai 7 hari" value={done7.length} onClick={() => onFilter({ status: 'Done', time: 'recent' })} />
       </div>
 
       <div className="mt-7 grid grid-cols-1 gap-x-8 xl:grid-cols-[3fr_2fr]">
@@ -78,11 +78,13 @@ export function HomeView({
           </Group>
 
           <Group header="Status">
-            <div className="row-sep mx-4 flex h-11 items-center border-b-[0.5px] border-sep">
-              <div className="flex h-2 flex-1 overflow-hidden rounded-full bg-fill" aria-hidden>
-                {byStatus.map(({ s, n }) => (
-                  <div key={s} className={STATUS_TONE[s].dot} style={{ width: `${(n / total) * 100}%` }} />
-                ))}
+            <div className="row-sep mx-4 flex items-center gap-4 border-b-[0.5px] border-sep py-4">
+              <StatusRing parts={byStatus} total={total} />
+              <div className="min-w-0">
+                <p className="t-title1 tabular-nums">
+                  {Math.round(((byStatus.find((b) => b.s === 'Done')?.n || 0) / total) * 100)}%
+                </p>
+                <p className="t-foot text-label2">selesai dari {scoped.length} task</p>
               </div>
             </div>
             {byStatus.map(({ s, n }) => (
@@ -90,7 +92,7 @@ export function HomeView({
                 key={s}
                 label={
                   <span className="inline-flex items-center gap-2.5">
-                    <span className={cx('h-2.5 w-2.5 rounded-full', STATUS_TONE[s].dot)} />
+                    <span className={cx('h-2.5 w-2.5 rounded-full', STATUS_TONE[s].dot)} style={{ boxShadow: `0 0 8px ${STATUS_VAR[s]}` }} />
                     {s}
                   </span>
                 }
@@ -106,18 +108,93 @@ export function HomeView({
   );
 }
 
-function SmartCard({ icon, color, label, value, onClick }: { icon: ReactNode; color: string; label: string; value: number; onClick: () => void }) {
+/** Angka yang berhitung naik saat muncul. Langsung ke nilai akhir kalau "kurangi gerakan" aktif. */
+function useCountUp(value: number, ms = 700) {
+  const [n, setN] = useState(value);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || value === 0) {
+      setN(value);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / ms);
+      setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return n;
+}
+
+function SmartCard({
+  icon,
+  grad,
+  glow,
+  label,
+  value,
+  onClick,
+}: {
+  icon: ReactNode;
+  grad: string;
+  glow: string;
+  label: string;
+  value: number;
+  onClick: () => void;
+}) {
+  const shown = useCountUp(value);
   return (
     <button
       type="button"
       onClick={onClick}
-      className="rounded-[12px] bg-card p-3 text-left transition active:scale-[.98] active:opacity-80 hover:brightness-[.98] focus-visible:outline-2 focus-visible:outline-accent"
+      style={{ boxShadow: `0 10px 28px -8px ${glow}, inset 0 1px 0 rgba(255,255,255,.35)` }}
+      className={cx(
+        'relative overflow-hidden rounded-[18px] bg-gradient-to-br p-3.5 text-left text-white transition hover:brightness-110 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+        grad
+      )}
     >
-      <div className="flex items-start justify-between">
-        <span className={cx('flex h-[30px] w-[30px] items-center justify-center rounded-full text-white', color)}>{icon}</span>
-        <span className="t-title1 tabular-nums">{value}</span>
+      <span className="pointer-events-none absolute -top-8 -right-6 h-24 w-24 rounded-full bg-white/20 blur-2xl" aria-hidden />
+      <div className="relative flex items-start justify-between">
+        <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,.4)]">{icon}</span>
+        <span className="t-title1 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,.15)]">{shown}</span>
       </div>
-      <p className="t-headline lg:t-sub mt-2 text-label2">{label}</p>
+      <p className="t-headline lg:t-sub relative mt-2 text-white/90">{label}</p>
     </button>
+  );
+}
+
+/** Cincin status ala Activity Rings: satu lingkaran, tiap status satu ruas berwarna. */
+function StatusRing({ parts, total }: { parts: { s: (typeof STATUSES)[number]; n: number }[]; total: number }) {
+  const r = 30;
+  const c = 2 * Math.PI * r;
+  const gap = parts.filter((p) => p.n > 0).length > 1 ? 3 : 0;
+  let offset = 0;
+  return (
+    <svg width="76" height="76" viewBox="0 0 76 76" className="shrink-0 -rotate-90" aria-hidden>
+      <circle cx="38" cy="38" r={r} fill="none" stroke="var(--fill)" strokeWidth="9" />
+      {parts.map(({ s, n }) => {
+        if (!n) return null;
+        const len = Math.max(0, (n / total) * c - gap);
+        const el = (
+          <circle
+            key={s}
+            cx="38"
+            cy="38"
+            r={r}
+            fill="none"
+            stroke={STATUS_VAR[s]}
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeDasharray={`${len} ${c}`}
+            strokeDashoffset={-offset}
+            style={{ filter: `drop-shadow(0 0 4px ${STATUS_VAR[s]})` }}
+          />
+        );
+        offset += (n / total) * c;
+        return el;
+      })}
+    </svg>
   );
 }
