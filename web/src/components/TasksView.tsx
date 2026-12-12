@@ -3,7 +3,7 @@ import { ListFilter, ListTodo, X } from 'lucide-react';
 import type { Status, Task, Workspace } from '../api';
 import { addDays, dayOf, groupByDue, todayStr } from '../lib';
 import { TaskRow } from './TaskRow';
-import { Empty, Group, Menu, SearchField, Segmented, cx, type MenuItem } from './ui';
+import { Empty, Group, Menu, SearchField, Segmented, STATUS_VAR, cx, type MenuItem } from './ui';
 
 export type StatusFilter = 'active' | Status | 'all';
 export type TimeFilter = 'any' | 'overdue' | 'today' | 'week' | 'recent';
@@ -33,12 +33,11 @@ export function TasksView({ tasks, workspace, onOpen, preset }: { tasks: Task[];
   const pics = useMemo(() => [...new Set(scoped.map((t) => t.pic).filter(Boolean))].sort(), [scoped]);
   const picLabel = workspace === 'work' ? 'PIC' : 'Kategori';
 
-  const filtered = useMemo(() => {
+  // Task yang lolos semua filter kecuali status; dipakai untuk daftar dan angka di tiap filter status.
+  const base = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const weekAgo = addDays(today, -7);
     return scoped.filter((t) => {
-      if (status === 'active' && t.status === 'Done') return false;
-      if (status !== 'active' && status !== 'all' && t.status !== status) return false;
       if (pic && t.pic !== pic) return false;
       if (time === 'overdue' && !(t.status !== 'Done' && t.due && t.due < today)) return false;
       if (time === 'today' && !(t.status !== 'Done' && t.due === today)) return false;
@@ -47,7 +46,19 @@ export function TasksView({ tasks, workspace, onOpen, preset }: { tasks: Task[];
       if (needle && !`${t.title} ${t.description} ${t.pic}`.toLowerCase().includes(needle)) return false;
       return true;
     });
-  }, [scoped, q, status, pic, time, today]);
+  }, [scoped, q, pic, time, today]);
+  const filtered = useMemo(
+    () => base.filter((t) => (status === 'active' ? t.status !== 'Done' : status === 'all' || t.status === status)),
+    [base, status]
+  );
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { active: 0 };
+    for (const t of base) {
+      c[t.status] = (c[t.status] || 0) + 1;
+      if (t.status !== 'Done') c.active++;
+    }
+    return c;
+  }, [base]);
 
   const groups = groupByDue(filtered, today);
   const filtering = time !== 'any' || !!pic || status === 'all';
@@ -80,10 +91,17 @@ export function TasksView({ tasks, workspace, onOpen, preset }: { tasks: Task[];
       <Segmented
         className="mt-3"
         label="Status"
+        tone="tint"
         value={status}
         options={SCOPES}
         onChange={setStatus}
-        render={(s) => (s === 'active' ? 'Aktif' : s)}
+        color={(s) => (s === 'active' || s === 'all' ? ['var(--accent)', 'var(--accent-text)'] : [STATUS_VAR[s], `var(--st-${s.toLowerCase()}-text)`])}
+        render={(s) => (
+          <>
+            {s === 'active' ? 'Aktif' : s}
+            {!!counts[s] && <span className="ml-1 text-[11px] tabular-nums opacity-70">{counts[s]}</span>}
+          </>
+        )}
       />
 
       {chips.length > 0 && (

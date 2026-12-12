@@ -202,6 +202,9 @@
 }
 
 /* Pendar halus warna aksen */
+.seg-tint {
+  transition: left 0.32s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.25s, box-shadow 0.25s;
+}
 .seg-pill {
   /* Sedikit lebih gelap dari aksen supaya teks putih tetap terbaca */
   background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, #000), color-mix(in srgb, var(--accent2) 78%, #000));
@@ -209,7 +212,8 @@
   transition: left 0.32s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.3s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .seg-pill {
+  .seg-pill,
+  .seg-tint {
     transition: none;
   }
 }

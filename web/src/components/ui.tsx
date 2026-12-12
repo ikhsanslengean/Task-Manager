@@ -203,6 +203,7 @@ export function Segmented<T extends string>({
   render,
   className,
   tone = 'neutral',
+  color,
 }: {
   value: T;
   options: readonly T[];
@@ -211,8 +212,13 @@ export function Segmented<T extends string>({
   render?: (v: T) => ReactNode;
   className?: string;
   /** 'accent': pil aktif bergradasi warna workspace dan bergeser saat berpindah. */
-  tone?: 'neutral' | 'accent';
+  tone?: 'neutral' | 'accent' | 'tint';
+  /** Untuk tone 'tint': warna tiap pilihan sebagai pasangan CSS [warna dasar, warna teks]. */
+  color?: (v: T) => [string, string];
 }) {
+  if (tone === 'tint') {
+    return <TintSegmented value={value} options={options} onChange={onChange} label={label} render={render} className={className} color={color} />;
+  }
   if (tone === 'accent') {
     const idx = Math.max(0, options.indexOf(value));
     const w = 100 / options.length;
@@ -258,6 +264,82 @@ export function Segmented<T extends string>({
             className={cx(
               't-foot min-w-0 flex-1 truncate rounded-[7px] px-1 py-[6px] text-label transition-[background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-accent',
               on ? 'bg-[var(--seg)] font-semibold shadow-[0_3px_8px_rgba(0,0,0,.12),0_3px_1px_rgba(0,0,0,.04)]' : 'font-medium hover:bg-fill'
+            )}
+          >
+            {render ? render(o) : o}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Segmented dengan pil warna transparan; lebar pilihan mengikuti isinya, pil mengukur posisinya sendiri. */
+function TintSegmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  render,
+  className,
+  color,
+}: {
+  value: T;
+  options: readonly T[];
+  onChange: (v: T) => void;
+  label: string;
+  render?: (v: T) => ReactNode;
+  className?: string;
+  color?: (v: T) => [string, string];
+}) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ left: number; width: number } | null>(null);
+  const idx = options.indexOf(value);
+  const [base, text] = idx >= 0 && color ? color(value) : ['var(--accent)', 'var(--accent-text)'];
+
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const measure = () => {
+      const btn = el.querySelectorAll<HTMLButtonElement>('[role="radio"]')[idx];
+      const next = btn ? { left: btn.offsetLeft, width: btn.offsetWidth } : null;
+      // Hanya perbarui kalau berubah, supaya tidak memicu render berulang.
+      setBox((b) => (b?.left === next?.left && b?.width === next?.width ? b : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    el.querySelectorAll('[role="radio"]').forEach((b) => ro.observe(b));
+    return () => ro.disconnect();
+  });
+
+  return (
+    <div ref={wrap} role="radiogroup" aria-label={label} className={cx('glass relative flex rounded-[12px] p-[3px]', className)}>
+      {box && (
+        <span
+          aria-hidden
+          className="seg-tint absolute top-[3px] bottom-[3px] rounded-[9px]"
+          style={{
+            left: box.left,
+            width: box.width,
+            background: `color-mix(in srgb, ${base} 20%, transparent)`,
+            boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${base} 45%, transparent), 0 2px 10px color-mix(in srgb, ${base} 25%, transparent)`,
+          }}
+        />
+      )}
+      {options.map((o) => {
+        const on = o === value;
+        return (
+          <button
+            key={o}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o)}
+            style={on ? { color: text } : undefined}
+            className={cx(
+              't-foot relative flex-auto rounded-[9px] px-1.5 py-[7px] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+              on ? 'font-semibold' : 'font-medium text-label2 hover:text-label'
             )}
           >
             {render ? render(o) : o}
