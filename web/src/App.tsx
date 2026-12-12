@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleUserRound, Columns3, LayoutGrid, ListChecks, LogOut, NotebookPen, Plus, PlusCircle, RefreshCw } from 'lucide-react';
+import { CircleUserRound, Columns3, LayoutGrid, ListChecks, LogOut, NotebookPen, Plus, PlusCircle, RefreshCw, SquarePen } from 'lucide-react';
 import { AuthError, DEMO_MODE, pinStore, type Workspace } from './api';
 import { useTasks } from './hooks';
 import { fmtDateLong, isActive, todayStr } from './lib';
@@ -97,6 +97,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
   const nav = NAV.filter((n) => !n.workOnly || ws === 'work');
   const activeCount = tasks?.filter((t) => t.workspace === ws && isActive(t)).length;
   const addLabel = view === 'notes' ? 'Catatan Baru' : 'Task Baru';
+  const AddIcon = view === 'notes' ? SquarePen : Plus;
   const bigTitle = view === 'home' ? greeting() : TITLE[view];
 
   return (
@@ -139,7 +140,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
         </nav>
         <div className="space-y-0.5 border-t-[0.5px] border-sep p-2.5">
           <button type="button" onClick={add} className="flex w-full items-center gap-2.5 rounded-[8px] px-2 py-2 text-[15px] font-medium text-accent-text hover:bg-fill" title={`${addLabel} (N)`}>
-            <PlusCircle size={22} /> {addLabel}
+            {view === 'notes' ? <SquarePen size={21} className="ml-0.5" /> : <PlusCircle size={22} />} {addLabel}
           </button>
           <button type="button" onClick={logout} className="flex w-full items-center gap-2.5 rounded-[8px] px-2 py-2 text-[15px] text-label2 hover:bg-fill hover:text-label">
             <LogOut size={20} className="ml-0.5" /> Keluar
@@ -179,15 +180,6 @@ function Main({ onLogout }: { onLogout: () => void }) {
               <button type="button" onClick={() => refetch()} aria-label="Muat ulang" title="Muat ulang" className="hidden h-11 w-11 items-center justify-center text-accent-text hover:opacity-70 lg:flex">
                 <RefreshCw size={19} />
               </button>
-              <button
-                type="button"
-                onClick={add}
-                aria-label={addLabel}
-                title={`${addLabel} (N)`}
-                className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-accent-grad glow text-white transition hover:brightness-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <Plus size={22} strokeWidth={2.4} />
-              </button>
             </div>
           </div>
         </header>
@@ -222,8 +214,10 @@ function Main({ onLogout }: { onLogout: () => void }) {
       </div>
 
       {/* ------------------------------------------------ tab bar (iPhone) */}
-      <nav className="glass fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-30 mx-auto max-w-md rounded-[28px] lg:hidden" aria-label="Menu">
-        <div className="flex p-1.5">
+      {/* Tab bar mengambang + tombol buat baru di sebelahnya, mudah dijangkau jempol */}
+      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-30 mx-auto flex max-w-md items-center gap-2.5 lg:hidden">
+        <nav className="glass min-w-0 flex-1 rounded-[28px]" aria-label="Menu">
+          <div className="flex p-1.5">
           {nav.map((n) => {
             const active = view === n.id;
             return (
@@ -244,6 +238,15 @@ function Main({ onLogout }: { onLogout: () => void }) {
           })}
         </div>
       </nav>
+        <button
+          type="button"
+          onClick={add}
+          aria-label={addLabel}
+          className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-full bg-accent-grad glow text-white transition hover:brightness-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <AddIcon size={view === 'notes' ? 25 : 28} strokeWidth={2.2} />
+        </button>
+      </div>
 
       {sheet && (
         <TaskSheet
