@@ -109,7 +109,7 @@ export interface Group {
 export function groupByDue(tasks: Task[], today = todayStr()): Group[] {
   const weekEnd = addDays(today, 7);
   const groups: Group[] = [
-    { key: 'overdue', label: 'Overdue', tone: 'danger', tasks: [] },
+    { key: 'overdue', label: 'Telat', tone: 'danger', tasks: [] },
     { key: 'today', label: 'Hari ini', tone: 'warn', tasks: [] },
     { key: 'tomorrow', label: 'Besok', tasks: [] },
     { key: 'week', label: '7 hari ke depan', tasks: [] },

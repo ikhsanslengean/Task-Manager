@@ -69,13 +69,13 @@ export function TaskSheet({ id, fallback, workspace, onClose }: { id: string | n
   }
 
   async function cancel() {
-    if (dirty && !(await ask({ title: 'Buang perubahan?', confirm: 'Buang Perubahan', cancel: 'Lanjut Mengedit', destructive: true }))) return;
+    if (dirty && !(await ask({ title: 'Buang perubahan?', confirm: 'Buang perubahan', cancel: 'Lanjut edit', destructive: true }))) return;
     onClose();
   }
 
   async function remove() {
     if (!task) return;
-    const ok = await ask({ title: `Hapus “${task.title}”?`, message: 'Baris di spreadsheet ikut terhapus. Riwayatnya tetap ada di sheet Log.', confirm: 'Hapus Task', destructive: true });
+    const ok = await ask({ title: `Hapus “${task.title}”?`, message: 'Baris di spreadsheet ikut terhapus. Riwayatnya tetap ada di sheet Log.', confirm: 'Hapus task', destructive: true });
     if (!ok) return;
     del.mutate({ id: task.id });
     onClose();
@@ -86,7 +86,7 @@ export function TaskSheet({ id, fallback, workspace, onClose }: { id: string | n
 
   return (
     <Sheet
-      title={isNew ? 'Task Baru' : 'Detail'}
+      title={isNew ? 'Task baru' : 'Detail'}
       onClose={busy ? () => {} : cancel}
       left={<BarButton onClick={cancel}>Batal</BarButton>}
       right={
@@ -108,10 +108,10 @@ export function TaskSheet({ id, fallback, workspace, onClose }: { id: string | n
       {!isNew && task && form && (
         <>
           <Group>
-            <Row label={toggleStatus === 'Done' ? 'Tandai Selesai' : 'Buka Lagi (Todo)'} tint onClick={() => save({ ...form, status: toggleStatus })} />
+            <Row label={toggleStatus === 'Done' ? 'Tandai selesai' : 'Kembalikan ke Todo'} tint onClick={() => save({ ...form, status: toggleStatus })} />
           </Group>
 
-          <Group header="Riwayat" footer={!isLoading && !history.length ? 'Perubahan dari TaskFlow lama tidak tercatat di sini.' : undefined}>
+          <Group header="Riwayat" footer={!isLoading && !history.length ? 'Perubahan sebelum aplikasi ini dipakai tidak tercatat di sini.' : undefined}>
             {isLoading && (
               <div className="flex justify-center py-3">
                 <Spinner />
@@ -124,7 +124,7 @@ export function TaskSheet({ id, fallback, workspace, onClose }: { id: string | n
           </Group>
 
           <Group>
-            <Row label="Hapus Task" destructive center onClick={remove} />
+            <Row label="Hapus task" destructive center onClick={remove} />
           </Group>
         </>
       )}
@@ -150,8 +150,13 @@ function AiFill({ onFill }: { onFill: (d: TaskInput) => void }) {
       if (d.priority) fill.priority = d.priority;
       if (d.due) fill.due = d.due;
       onFill(fill);
-      const missing = [!d.priority && 'prioritas', !d.due && 'due date'].filter(Boolean);
-      setNote(missing.length ? `Terisi. ${missing.join(' dan ')} tidak disebut, jadi pakai nilai bawaan. Cek sebelum menambah.` : 'Terisi. Cek sekali lagi sebelum menambah.');
+      // Sebutkan nilai bawaan yang dipakai (sama dengan isian awal form task baru: Medium, hari ini)
+      const missing = [!d.priority && ['Prioritas', 'Medium'], !d.due && ['Due date', 'hari ini']].filter(Boolean) as [string, string][];
+      setNote(
+        missing.length
+          ? `Terisi. ${missing.map((m) => m[0]).join(' dan ')} tidak disebut, jadi diisi ${missing.map((m) => m[1]).join(' dan ')}. Cek sebelum menambah.`
+          : 'Terisi. Cek sekali lagi sebelum menambah.'
+      );
     } catch (err) {
       setNote(`Isi otomatis tidak tersedia, isi manual saja. (${(err as Error).message})`);
     } finally {
@@ -168,7 +173,7 @@ function AiFill({ onFill }: { onFill: (d: TaskInput) => void }) {
         <IconSquare bg="bg-ios-purple">
           <Sparkles size={16} />
         </IconSquare>
-        <input autoFocus aria-label="Tulis task dengan bahasa bebas" value={text} onChange={(e) => setText(e.target.value)} placeholder="Tulis bebas, biar terisi otomatis" className={cx(inputCls, 'py-1.5')} />
+        <input autoFocus aria-label="Tulis task dengan bahasa bebas" value={text} onChange={(e) => setText(e.target.value)} placeholder="Tulis bebas, nanti terisi otomatis" className={cx(inputCls, 'py-1.5')} />
         <Button type="submit" variant="tinted" size="sm" disabled={!text.trim() || parsing}>
           {parsing ? <Spinner className="h-4 w-4" /> : 'Isi'}
         </Button>
@@ -183,6 +188,6 @@ function describe(h: LogEntry): string {
   if (h.action === 'followup') return 'Sudah follow-up';
   if (h.field === 'description') return 'Deskripsi diubah';
   const f = FIELD_LABEL[h.field] || h.field;
-  const show = (v: string) => (h.field === 'due' && v ? fmtDateLong(v) : v) || '—';
+  const show = (v: string) => (h.field === 'due' && v ? fmtDateLong(v) : v) || 'kosong';
   return `${f}: ${show(h.old_value)} → ${show(h.new_value)}`;
 }

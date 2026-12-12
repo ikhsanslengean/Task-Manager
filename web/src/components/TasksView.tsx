@@ -15,7 +15,7 @@ export interface Preset {
 
 const TIME_LABEL: Record<TimeFilter, string> = {
   any: 'Kapan saja',
-  overdue: 'Overdue',
+  overdue: 'Telat',
   today: 'Hari ini',
   week: '7 hari ke depan',
   recent: 'Selesai 7 hari terakhir',

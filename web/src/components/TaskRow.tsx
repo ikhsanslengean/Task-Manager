@@ -92,7 +92,7 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
 
   async function remove() {
     settle(0);
-    const ok = await ask({ title: `Hapus “${t.title}”?`, message: 'Baris di spreadsheet ikut terhapus.', confirm: 'Hapus Task', destructive: true });
+    const ok = await ask({ title: `Hapus “${t.title}”?`, message: 'Baris di spreadsheet ikut terhapus.', confirm: 'Hapus task', destructive: true });
     if (ok) del.mutate({ id: t.id });
   }
 

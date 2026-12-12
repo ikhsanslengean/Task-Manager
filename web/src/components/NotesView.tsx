@@ -57,7 +57,7 @@ export function NotesView({ creating, onCreated }: { creating: boolean; onCreate
             <Spinner />
           </div>
         )}
-        {error && <p className="t-sub rounded-[10px] bg-ios-red/12 p-3 text-ios-red-text">Gagal memuat catatan: {(error as Error).message}</p>}
+        {error && <p className="t-sub rounded-[10px] bg-ios-red/12 p-3 text-ios-red-text">Catatan belum termuat. Cek koneksi internet, lalu coba lagi.<span className="t-foot mt-0.5 block opacity-70">{(error as Error).message}</span></p>}
         {notes && !filtered.length && (
           <Group>
             <Empty icon={<NotebookPen size={40} strokeWidth={1.5} />} title={notes.length ? 'Tidak ada catatan yang cocok' : 'Belum ada catatan'}>
@@ -152,7 +152,7 @@ function NoteSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
   const dirty = editing && (added.length > 0 || JSON.stringify(form) !== JSON.stringify(toForm(note)));
 
   async function close() {
-    if (dirty && !(await ask({ title: 'Buang perubahan?', confirm: 'Buang Perubahan', cancel: 'Lanjut Mengedit', destructive: true }))) return;
+    if (dirty && !(await ask({ title: 'Buang perubahan?', confirm: 'Buang perubahan', cancel: 'Lanjut edit', destructive: true }))) return;
     if (editing && note) {
       setEditing(false);
       return;
@@ -194,7 +194,7 @@ function NoteSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
 
   async function remove() {
     if (!note) return;
-    const ok = await ask({ title: `Hapus catatan ${note.kabupaten}?`, message: 'Gambarnya dipindah ke trash Drive.', confirm: 'Hapus Catatan', destructive: true });
+    const ok = await ask({ title: `Hapus catatan ${note.kabupaten}?`, message: 'Gambarnya dipindah ke trash Drive.', confirm: 'Hapus catatan', destructive: true });
     if (!ok) return;
     del.mutate(note.id);
     onClose();
@@ -208,7 +208,7 @@ function NoteSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
 
   return (
     <Sheet
-      title={editing ? (note ? 'Edit Catatan' : 'Catatan Baru') : 'Catatan'}
+      title={editing ? (note ? 'Edit catatan' : 'Catatan baru') : 'Catatan'}
       onClose={saving ? () => {} : close}
       left={<BarButton onClick={close}>{editing ? 'Batal' : 'Tutup'}</BarButton>}
       right={
@@ -259,7 +259,7 @@ function NoteSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
             </div>
           )}
           <Group className="!mt-8">
-            <Row label="Hapus Catatan" destructive center onClick={remove} />
+            <Row label="Hapus catatan" destructive center onClick={remove} />
           </Group>
         </article>
       ) : (
@@ -306,7 +306,7 @@ function NoteSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
             </div>
           </Group>
 
-          <Group header={`Gambar (${total}/${MAX_IMAGES})`} footer="Gambar diperkecil sebelum diunggah. Gambar yang dilepas dipindah ke trash Drive saat disimpan.">
+          <Group header={`Gambar (${total}/${MAX_IMAGES})`} footer="Gambar diperkecil sebelum diunggah. Gambar yang kamu lepas masuk ke trash Drive setelah catatan disimpan.">
             <div className="grid grid-cols-4 gap-2 p-3 sm:grid-cols-5">
               {form.image_ids.map((imgId) => (
                 <div key={imgId} className="relative">

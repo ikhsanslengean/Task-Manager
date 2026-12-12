@@ -18,9 +18,9 @@ const NAV: { id: View; label: string; icon: typeof LayoutGrid; color: string; wo
   { id: 'home', label: 'Home', icon: LayoutGrid, color: 'bg-ios-blue' },
   { id: 'tasks', label: 'Tasks', icon: ListChecks, color: 'bg-ios-orange' },
   { id: 'board', label: 'Board', icon: Columns3, color: 'bg-ios-indigo' },
-  { id: 'notes', label: 'Notes', icon: NotebookPen, color: 'bg-ios-yellow', workOnly: true },
+  { id: 'notes', label: 'Catatan', icon: NotebookPen, color: 'bg-ios-yellow', workOnly: true },
 ];
-const TITLE: Record<View, string> = { home: 'Home', tasks: 'Tasks', board: 'Board', notes: 'Catatan Issue' };
+const TITLE: Record<View, string> = { home: 'Home', tasks: 'Tasks', board: 'Board', notes: 'Catatan issue' };
 const WS_OPTIONS = ['work', 'personal'] as const;
 const wsLabel = (w: Workspace) => (w === 'work' ? 'Work' : 'Personal');
 
@@ -97,7 +97,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
 
   const nav = NAV.filter((n) => !n.workOnly || ws === 'work');
   const activeCount = tasks?.filter((t) => t.workspace === ws && isActive(t)).length;
-  const addLabel = view === 'notes' ? 'Catatan Baru' : 'Task Baru';
+  const addLabel = view === 'notes' ? 'Catatan baru' : 'Task baru';
   const AddIcon = view === 'notes' ? SquarePen : Plus;
   const bigTitle = view === 'home' ? greeting() : TITLE[view];
 
@@ -185,7 +185,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
                   className="glass flex h-9 w-9 items-center justify-center rounded-full text-accent-text"
                   items={[
                     ...(DEMO_MODE ? [{ section: 'Mode demo: data contoh di browser ini' }] : []),
-                    { label: 'Muat Ulang', icon: <RefreshCw size={17} />, onSelect: () => refetch() },
+                    { label: 'Muat ulang', icon: <RefreshCw size={17} />, onSelect: () => refetch() },
                     { label: 'Keluar', icon: <LogOut size={17} />, destructive: true, onSelect: logout },
                   ]}
                 >
@@ -203,9 +203,12 @@ function Main({ onLogout }: { onLogout: () => void }) {
           )}
           {error && !(error instanceof AuthError) && (
             <div className="t-sub mb-5 flex items-center gap-3 rounded-[12px] bg-ios-red/12 p-3 pl-4 text-ios-red-text">
-              <span className="flex-1">Gagal memuat data: {(error as Error).message}</span>
+              <span className="flex-1">
+                Data belum termuat. Cek koneksi internet, lalu coba lagi.
+                <span className="t-foot mt-0.5 block opacity-70">{(error as Error).message}</span>
+              </span>
               <Button variant="tinted" size="sm" onClick={() => refetch()}>
-                Coba Lagi
+                Coba lagi
               </Button>
             </div>
           )}

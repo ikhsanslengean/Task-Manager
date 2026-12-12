@@ -29,7 +29,7 @@ export function PinScreen({ onOk }: { onOk: () => void }) {
       onOk();
     } catch (er) {
       pinStore.clear();
-      setErr(er instanceof AuthError ? er.message : `Tidak bisa terhubung ke server. ${(er as Error).message}`);
+      setErr(er instanceof AuthError ? er.message : 'Tidak bisa terhubung. Cek koneksi internet, lalu coba lagi.');
       setShake(true);
       navigator.vibrate?.([30, 40, 30]);
       window.setTimeout(() => setShake(false), 500);

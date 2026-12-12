@@ -43,13 +43,13 @@ export function HomeView({
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SmartCard icon={<CalendarDays size={18} />} grad="from-[#2563eb] to-[#0891b2]" glow="rgba(59,130,246,.45)" label="Hari ini" value={dueToday.length} onClick={() => onFilter({ time: 'today' })} />
         <SmartCard icon={<CalendarClock size={18} />} grad="from-[#4f46e5] to-[#9333ea]" glow="rgba(129,90,246,.45)" label="7 hari" value={scheduled.length} onClick={() => onFilter({ time: 'week' })} />
-        <SmartCard icon={<AlertTriangle size={18} />} grad="from-[#e11d48] to-[#ea580c]" glow="rgba(255,70,80,.45)" label="Overdue" value={overdue.length} onClick={() => onFilter({ time: 'overdue' })} />
+        <SmartCard icon={<AlertTriangle size={18} />} grad="from-[#e11d48] to-[#ea580c]" glow="rgba(255,70,80,.45)" label="Telat" value={overdue.length} onClick={() => onFilter({ time: 'overdue' })} />
         <SmartCard icon={<CheckCircle2 size={18} />} grad="from-[#059669] to-[#0d9488]" glow="rgba(16,185,129,.45)" label="Selesai 7 hari" value={done7.length} onClick={() => onFilter({ status: 'Done', time: 'recent' })} />
       </div>
 
       <div className="mt-7 grid grid-cols-1 gap-x-8 xl:grid-cols-[3fr_2fr]">
         <div className="min-w-0">
-          <Group big header="Fokus hari ini" footer={focus.length > 0 ? `${overdue.length} overdue · ${dueToday.length} hari ini · ${high.length} High` : undefined}>
+          <Group big header="Fokus hari ini" footer={focus.length > 0 ? [overdue.length && `${overdue.length} telat`, dueToday.length && `${dueToday.length} hari ini`, high.length && `${high.length} High`].filter(Boolean).join(' · ') : undefined}>
             {focus.length ? (
               focus.map((t) => <TaskRow key={t.id} t={t} onOpen={onOpen} />)
             ) : (
