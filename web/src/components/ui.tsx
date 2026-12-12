@@ -202,6 +202,7 @@ export function Segmented<T extends string>({
   label,
   render,
   className,
+  tone = 'neutral',
 }: {
   value: T;
   options: readonly T[];
@@ -209,7 +210,40 @@ export function Segmented<T extends string>({
   label: string;
   render?: (v: T) => ReactNode;
   className?: string;
+  /** 'accent': pil aktif bergradasi warna workspace dan bergeser saat berpindah. */
+  tone?: 'neutral' | 'accent';
 }) {
+  if (tone === 'accent') {
+    const idx = Math.max(0, options.indexOf(value));
+    const w = 100 / options.length;
+    return (
+      <div role="radiogroup" aria-label={label} className={cx('glass relative flex rounded-[12px] p-[3px]', className)}>
+        <span
+          aria-hidden
+          className="seg-pill absolute top-[3px] bottom-[3px] rounded-[9px]"
+          style={{ left: `calc(${idx * w}% + 3px)`, width: `calc(${w}% - 6px)` }}
+        />
+        {options.map((o) => {
+          const on = o === value;
+          return (
+            <button
+              key={o}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(o)}
+              className={cx(
+                't-foot relative min-w-0 flex-1 truncate rounded-[9px] px-1 py-[7px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+                on ? 'font-semibold text-white' : 'font-medium text-label2 hover:text-label'
+              )}
+            >
+              {render ? render(o) : o}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div role="radiogroup" aria-label={label} className={cx('flex rounded-[9px] bg-fill p-[2px]', className)}>
       {options.map((o) => {

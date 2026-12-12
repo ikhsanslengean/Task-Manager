@@ -202,6 +202,18 @@
 }
 
 /* Pendar halus warna aksen */
+.seg-pill {
+  /* Sedikit lebih gelap dari aksen supaya teks putih tetap terbaca */
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, #000), color-mix(in srgb, var(--accent2) 78%, #000));
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: left 0.32s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg-pill {
+    transition: none;
+  }
+}
+
 @utility glow {
   box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }

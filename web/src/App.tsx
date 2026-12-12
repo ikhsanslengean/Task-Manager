@@ -113,7 +113,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
           {DEMO_MODE && <span className="t-caption2 ml-auto rounded-[5px] bg-ios-orange/20 px-1.5 py-0.5 font-semibold text-ios-orange-text">DEMO</span>}
         </div>
         <div className="px-3">
-          <Segmented label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
+          <Segmented tone="accent" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
         </div>
         <nav className="mt-4 flex-1 space-y-0.5 px-2.5" aria-label="Menu">
           {nav.map((n) => {
@@ -189,7 +189,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
           <div className="pb-5">
             {view === 'home' && <p className="t-sub font-semibold text-label2">{fmtDateLong(todayStr())}</p>}
             <h1 className="t-large text-grad pb-0.5">{bigTitle}</h1>
-            <Segmented className="mt-3 lg:hidden" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
+            <Segmented className="mt-3 lg:hidden" tone="accent" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
           </div>
 
           {isLoading && view !== 'notes' && (
