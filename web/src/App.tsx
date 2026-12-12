@@ -10,6 +10,7 @@ import { TasksView, type Preset } from './components/TasksView';
 import { Board } from './components/Board';
 import { NotesView } from './components/NotesView';
 import { TaskSheet } from './components/TaskSheet';
+import { HeaderSummary } from './components/HeaderSummary';
 import { Button, Menu, Segmented, Spinner, cx, useScrolled } from './components/ui';
 
 type View = 'home' | 'tasks' | 'board' | 'notes';
@@ -152,26 +153,12 @@ function Main({ onLogout }: { onLogout: () => void }) {
         {/* ------------------------------------------------ navigation bar */}
         <header
           className={cx(
-            'sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-200',
+            'pointer-events-none sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-200 lg:pointer-events-auto',
             scrolled ? 'material border-b-[0.5px] border-sep' : 'border-b-[0.5px] border-transparent bg-transparent'
           )}
         >
           <div className={cx('mx-auto grid h-11 grid-cols-[1fr_auto_1fr] items-center px-2 lg:px-6', view === 'board' ? 'max-w-6xl' : 'max-w-3xl')}>
-            <div className="justify-self-start lg:hidden">
-              <Menu
-                label="Akun"
-                align="start"
-                className="flex h-11 w-11 items-center justify-center text-accent-text"
-                items={[
-                  ...(DEMO_MODE ? [{ section: 'Mode demo: data contoh di browser ini' }] : []),
-                  { label: 'Muat Ulang', icon: <RefreshCw size={17} />, onSelect: () => refetch() },
-                  { label: 'Keluar', icon: <LogOut size={17} />, destructive: true, onSelect: logout },
-                ]}
-              >
-                <CircleUserRound size={24} strokeWidth={1.75} />
-              </Menu>
-            </div>
-            <span className="hidden lg:block" />
+            <span />
             <p className={cx('t-headline transition-opacity duration-200', scrolled ? 'opacity-100' : 'opacity-0')} aria-hidden={!scrolled}>
               {TITLE[view]}
             </p>
@@ -186,9 +173,26 @@ function Main({ onLogout }: { onLogout: () => void }) {
 
         <main className={cx('mx-auto px-4 lg:px-8', view === 'board' ? 'max-w-6xl' : 'max-w-3xl')}>
           {/* Large title */}
-          <div className="pb-5">
+          {/* iPhone/iPad: judul besar naik ke baris navigasi (baris akun lama dihapus) */}
+          <div className="-mt-9 pb-5 lg:mt-0">
             {view === 'home' && <p className="t-sub font-semibold text-label2">{fmtDateLong(todayStr())}</p>}
-            <h1 className="t-large text-grad pb-0.5">{bigTitle}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="t-large text-grad min-w-0 flex-1 truncate pb-0.5">{bigTitle}</h1>
+              <div className="flex shrink-0 items-center gap-2 lg:hidden">
+                <HeaderSummary view={view} tasks={tasks} workspace={ws} onFilter={(p) => go('tasks', ws, p)} />
+                <Menu
+                  label="Akun"
+                  className="glass flex h-9 w-9 items-center justify-center rounded-full text-accent-text"
+                  items={[
+                    ...(DEMO_MODE ? [{ section: 'Mode demo: data contoh di browser ini' }] : []),
+                    { label: 'Muat Ulang', icon: <RefreshCw size={17} />, onSelect: () => refetch() },
+                    { label: 'Keluar', icon: <LogOut size={17} />, destructive: true, onSelect: logout },
+                  ]}
+                >
+                  <CircleUserRound size={21} strokeWidth={1.9} />
+                </Menu>
+              </div>
+            </div>
             <Segmented className="mt-3 lg:hidden" tone="accent" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
           </div>
 
