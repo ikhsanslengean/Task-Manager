@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { cx, inputCls } from './ui';
 
 /**
@@ -61,12 +61,15 @@ export function DescriptionEditor({
   minRows = 3,
   placeholder,
   label = 'Deskripsi',
+  extra,
 }: {
   value: string;
   onChange: (v: string) => void;
   minRows?: number;
   placeholder?: string;
   label?: string;
+  /** Tombol tambahan di baris format (mis. "Checklist"). */
+  extra?: ReactNode;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
@@ -150,6 +153,7 @@ export function DescriptionEditor({
             {m.label}
           </button>
         ))}
+        {extra}
       </div>
     </div>
   );

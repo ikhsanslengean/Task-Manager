@@ -11,9 +11,10 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
+import { ListChecks } from 'lucide-react';
 import { STATUSES, type Status, type Task, type Workspace } from '../api';
 import { useSetStatus } from '../hooks';
-import { byUrgency, firstLine } from '../lib';
+import { byUrgency, checklistProgress, firstLine } from '../lib';
 import { DueText, PriorityMark, STATUS_TONE, STATUS_VAR, cx } from './ui';
 
 /** Tampilan kolom ala Reminders: seret kartu untuk mengubah status. */
@@ -136,6 +137,7 @@ function DraggableCard({ t, onOpen }: { t: Task; onOpen: (id: string) => void })
 function CardBody({ t, lifted }: { t: Task; lifted?: boolean }) {
   const snippet = firstLine(t.description);
   const done = t.status === 'Done';
+  const prog = !done ? checklistProgress(t.description) : null;
   return (
     <div className={cx('cursor-grab rounded-[12px] bg-card p-3 text-left backdrop-blur-md active:cursor-grabbing', lifted ? 'shadow-[0_16px_40px_rgba(0,0,0,.25)]' : 'shadow-[inset_0_0_0_0.5px_var(--glass-edge),0_2px_10px_var(--glass-shade)]')}>
       <p className={cx('t-sub font-medium', done ? 'text-label2 line-through decoration-label3' : 'text-label')}>
@@ -143,8 +145,14 @@ function CardBody({ t, lifted }: { t: Task; lifted?: boolean }) {
         {!done && <PriorityMark p={t.priority} />}
       </p>
       {snippet && !done && <p className="t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
-      <div className="t-foot mt-2 flex items-center gap-2">
+      <div className="t-foot mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <DueText t={t} />
+        {prog && (
+          <span className={cx('inline-flex items-center gap-1 tabular-nums', prog.done === prog.total ? 'text-ios-green-text' : 'text-label2')} aria-label={`Checklist ${prog.done} dari ${prog.total}`}>
+            <ListChecks size={13} strokeWidth={2.2} aria-hidden />
+            {prog.done}/{prog.total}
+          </span>
+        )}
         {t.pic && <span className="ml-auto max-w-32 truncate text-label2">{t.pic}</span>}
       </div>
     </div>

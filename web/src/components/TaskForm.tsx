@@ -1,18 +1,33 @@
 import { Briefcase, CalendarDays, CircleDot, Flag, House, Tag, User } from 'lucide-react';
 import { PRIORITIES, STATUSES, type TaskInput, type Workspace } from '../api';
 import { useMeta } from '../hooks';
-import { relativeDue, todayStr } from '../lib';
+import { joinChecklist, relativeDue, splitChecklist, todayStr, type CheckItem } from '../lib';
+import { ListChecks } from 'lucide-react';
+import { useState } from 'react';
+import { ChecklistEditor } from './Checklist';
 import { DescriptionEditor } from './RichText';
 import { Group, MenuSelect, Row, cx, inputCls } from './ui';
 
 /** Isian task ala Reminders/Settings: grup judul + deskripsi, lalu baris-baris detail. */
-export function TaskFields({ value, onChange }: { value: TaskInput; onChange: (v: TaskInput) => void }) {
+export function TaskFields({
+  value,
+  onChange,
+  onQuickSave,
+}: {
+  value: TaskInput;
+  onChange: (v: TaskInput) => void;
+  /** Task yang sudah ada: centang checklist langsung disimpan tanpa menekan Simpan. */
+  onQuickSave?: (description: string) => void;
+}) {
   const meta = useMeta();
   const ws: Workspace = value.workspace || 'work';
   const set = <K extends keyof TaskInput>(k: K, v: TaskInput[K]) => onChange({ ...value, [k]: v });
   const pics = meta.data?.pics[ws] || [];
   const listId = `pic-${ws}`;
   const overdue = !!value.due && value.due < todayStr() && value.status !== 'Done';
+  const { body, items } = splitChecklist(value.description || '');
+  const setDesc = (b: string, it: CheckItem[]) => set('description', joinChecklist(b, it));
+  const [focusNew, setFocusNew] = useState(false);
 
   return (
     <>
@@ -21,7 +36,33 @@ export function TaskFields({ value, onChange }: { value: TaskInput; onChange: (v
           <input aria-label="Judul" className={cx(inputCls, 'py-[11px] font-medium')} value={value.title || ''} onChange={(e) => set('title', e.target.value)} placeholder="Judul" />
         </div>
         <div className="ml-4 pr-4">
-          <DescriptionEditor value={value.description || ''} onChange={(v) => set('description', v)} placeholder="Deskripsi, progres, atau daftar poin" />
+          <DescriptionEditor
+            value={body}
+            onChange={(b) => setDesc(b, items)}
+            placeholder="Deskripsi, progres, atau daftar poin"
+            extra={
+              !items.length && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFocusNew(true);
+                    setDesc(body, [{ done: false, text: '' }]);
+                  }}
+                  className="t-foot inline-flex items-center gap-1 rounded-full bg-fill px-2.5 py-1 font-medium text-label2 transition hover:text-label active:opacity-60"
+                >
+                  <ListChecks size={13} strokeWidth={2.2} aria-hidden /> Checklist
+                </button>
+              )
+            }
+          />
+          {items.length > 0 && (
+            <ChecklistEditor
+              items={items}
+              autoFocusLast={focusNew}
+              onChange={(it) => setDesc(body, it)}
+              onToggle={(it) => (onQuickSave ? onQuickSave(joinChecklist(body, it)) : setDesc(body, it))}
+            />
+          )}
         </div>
       </Group>
 

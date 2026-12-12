@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { CalendarDays, Check, ChevronDown, Ellipsis, Flag, Trash2, Undo2, UserRound } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, Ellipsis, Flag, ListChecks, Trash2, Undo2, UserRound } from 'lucide-react';
 import { PRIORITIES, STATUSES, type Task } from '../api';
 import { useDeleteTask, useSetStatus, useUpdateTask } from '../hooks';
-import { addDays, doneLabel, dueState, firstLine, relativeDue, todayStr } from '../lib';
+import { addDays, checklistProgress, doneLabel, dueState, firstLine, relativeDue, todayStr } from '../lib';
 import { Menu, MenuPopover, STATUS_VAR, cx, useConfirm, type MenuItem } from './ui';
 
 const ACTION_W = 78;
@@ -56,6 +56,16 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
     <Chip className={overdue ? 'bg-ios-red/12 text-ios-red-text' : 'bg-fill text-label2'}>
       <CalendarDays size={12} strokeWidth={2.2} aria-hidden />
       <span className="tabular-nums">{dueLabel}</span>
+    </Chip>
+  ) : null;
+  const prog = !done ? checklistProgress(t.description) : null;
+  const progDone = !!prog && prog.done === prog.total;
+  const progChip = prog ? (
+    <Chip className={progDone ? 'bg-ios-green/15 text-ios-green-text' : 'bg-fill text-label2'}>
+      <ListChecks size={12} strokeWidth={2.2} aria-hidden />
+      <span className="tabular-nums" aria-label={`Checklist ${prog.done} dari ${prog.total}`}>
+        {prog.done}/{prog.total}
+      </span>
     </Chip>
   ) : null;
   const picChip = t.pic ? (
@@ -287,12 +297,15 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
               {high && <Flag size={13} strokeWidth={2.5} fill="currentColor" className="ml-1.5 inline-block -translate-y-px text-ios-red-text" aria-label="Prioritas High" />}
             </h3>
             {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
-            {(dueChip || picChip) && (
+            {(dueChip || picChip || progChip) && (
               <div className="mt-2 flex flex-wrap gap-1.5 @[600px]:hidden">
                 {dueChip}
                 {picChip}
+                {progChip}
               </div>
             )}
+            {/* Kolom lebar: progres checklist di bawah judul/deskripsi */}
+            {progChip && <div className="mt-1.5 hidden @[600px]:flex">{progChip}</div>}
           </div>
           {/* Kolom (>=600px): teks polos; hanya status yang berbentuk chip karena bisa diklik */}
           <span className={cx('t-foot hidden truncate pt-0.5 tabular-nums @[600px]:block', overdue ? 'font-medium text-ios-red-text' : 'text-label2')}>

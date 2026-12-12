@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { api, DEMO_MODE, type LogEntry, type Status, type Task, type TaskInput, type Workspace } from '../api';
 import { useCreateTask, useDeleteTask, useTask, useUpdateTask } from '../hooks';
-import { fmtDateLong, fmtDateTime, todayStr } from '../lib';
+import { cleanChecklist, fmtDateLong, fmtDateTime, todayStr } from '../lib';
 import { TaskFields, validateTask } from './TaskForm';
 import { BarButton, Button, Group, IconSquare, Row, Sheet, Spinner, cx, inputCls, useConfirm } from './ui';
 
@@ -59,8 +59,9 @@ export function TaskSheet({
   const dirty = changed.length > 0;
   const valid = !!form && !validateTask(form);
 
-  async function save(f: TaskInput | null = form) {
-    if (!f) return;
+  async function save(input: TaskInput | null = form) {
+    if (!input) return;
+    const f = { ...input, description: cleanChecklist(input.description || '') };
     const v = validateTask(f);
     if (v) return setError(v);
     setBusy(true);
@@ -99,6 +100,16 @@ export function TaskSheet({
     onClose();
   }
 
+  // Centang checklist pada task yang sudah ada langsung disimpan (hanya kolom deskripsi).
+  const quickSave =
+    !isNew && task && !task.id.startsWith('tmp-')
+      ? (description: string) => {
+          const clean = cleanChecklist(description);
+          setForm((f) => (f ? { ...f, description: clean } : f));
+          update.mutate({ id: task.id, patch: { description: clean } });
+        }
+      : undefined;
+
   const toggleStatus: Status = form?.status === 'Done' ? 'Todo' : 'Done';
   const history = data?.history || [];
 
@@ -121,7 +132,7 @@ export function TaskSheet({
       {!form ? (
         <div className="flex justify-center p-10">{isLoading ? <Spinner /> : <p className="t-body text-label2">Task tidak ditemukan.</p>}</div>
       ) : (
-        <TaskFields value={form} onChange={setForm} />
+        <TaskFields value={form} onChange={setForm} onQuickSave={quickSave} />
       )}
 
       {!isNew && task && form && (

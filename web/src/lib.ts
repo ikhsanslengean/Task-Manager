@@ -143,11 +143,57 @@ export function groupByDue(tasks: Task[], today = todayStr()): Group[] {
 }
 
 /** Baris pertama deskripsi yang berisi teks, untuk cuplikan. */
+/* -------------------------------------------------------------- checklist */
+/*
+ * Checklist disimpan sebagai baris teks biasa di deskripsi supaya tetap terbaca di Sheet dan Telegram:
+ *   [ ] belum   [x] sudah
+ */
+const CHECK_RE = /^\s*\[( |x|X)\]\s?(.*)$/;
+
+export type CheckItem = { done: boolean; text: string };
+
+/** Pisahkan deskripsi menjadi teks biasa dan daftar checklist. */
+export function splitChecklist(text: string): { body: string; items: CheckItem[] } {
+  const body: string[] = [];
+  const items: CheckItem[] = [];
+  for (const line of (text || '').replace(/\r/g, '').split('\n')) {
+    const m = line.match(CHECK_RE);
+    if (m) items.push({ done: m[1] !== ' ', text: m[2] });
+    else body.push(line);
+  }
+  return { body: body.join('\n'), items };
+}
+
+/**
+ * Gabungkan lagi: teks biasa di atas, checklist di bawah. Selalu dipisah satu '\n' supaya
+ * split → join → split menghasilkan teks yang sama (baris kosong yang diketik tidak hilang).
+ */
+export function joinChecklist(body: string, items: CheckItem[]): string {
+  const list = items.map((i) => `[${i.done ? 'x' : ' '}] ${i.text}`).join('\n');
+  if (!list) return body;
+  return body ? `${body}\n${list}` : list;
+}
+
+/** Saat menyimpan: buang item checklist kosong dan spasi/baris kosong di akhir. */
+export function cleanChecklist(text: string): string {
+  return (text || '')
+    .split('\n')
+    .filter((l) => !/^\s*\[( |x|X)\]\s*$/.test(l))
+    .join('\n')
+    .replace(/\s+$/, '');
+}
+
+/** Progres checklist (null kalau tidak ada). Item kosong tidak dihitung. */
+export function checklistProgress(text: string): { done: number; total: number } | null {
+  const items = splitChecklist(text).items.filter((i) => i.text.trim());
+  return items.length ? { done: items.filter((i) => i.done).length, total: items.length } : null;
+}
+
 export function firstLine(text: string): string {
   const line = text
     .split('\n')
     .map((l) => l.trim())
-    .find(Boolean);
+    .find((l) => l && !CHECK_RE.test(l));
   return line ? line.replace(/^[•\->]\s*/, '') : '';
 }
 
