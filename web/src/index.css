@@ -9,7 +9,9 @@
  */
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  /* Judul dan angka: Plus Jakarta Sans (disimpan sendiri, lihat main.tsx). Isi teks tetap font sistem. */
+  --font-display: "Plus Jakarta Sans Variable", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
@@ -170,17 +172,22 @@
 }
 
 /* ------------------------------------------------------------ skala teks (Dynamic Type iOS) */
-@utility t-large { font-size: 2.125rem; line-height: 2.5625rem; letter-spacing: 0.023rem; font-weight: 700; }
-@utility t-title1 { font-size: 1.75rem; line-height: 2.125rem; letter-spacing: 0.022rem; font-weight: 700; }
-@utility t-title2 { font-size: 1.375rem; line-height: 1.75rem; letter-spacing: -0.016rem; font-weight: 700; }
-@utility t-title3 { font-size: 1.25rem; line-height: 1.5625rem; letter-spacing: -0.028rem; font-weight: 600; }
-@utility t-headline { font-size: 1.0625rem; line-height: 1.375rem; letter-spacing: -0.027rem; font-weight: 600; }
-@utility t-body { font-size: 1.0625rem; line-height: 1.375rem; letter-spacing: -0.027rem; }
-@utility t-callout { font-size: 1rem; line-height: 1.3125rem; letter-spacing: -0.02rem; }
-@utility t-sub { font-size: 0.9375rem; line-height: 1.25rem; letter-spacing: -0.015rem; }
-@utility t-foot { font-size: 0.8125rem; line-height: 1.125rem; letter-spacing: -0.005rem; }
+/* Skala huruf, 6 tingkat:
+   Display 34/800 · Title 22/700 · Headline 16/600 · Body 16 (isian) & 15 (bacaan) · Caption 13/500 · Label 11/600 */
+@utility t-large { font-family: var(--font-display); font-size: 2.125rem; line-height: 2.5rem; letter-spacing: -0.02em; font-weight: 800; }
+@utility t-display-num { font-family: var(--font-display); font-size: 2rem; line-height: 2.25rem; letter-spacing: -0.02em; font-weight: 800; font-variant-numeric: tabular-nums; }
+@utility t-title1 { font-family: var(--font-display); font-size: 1.75rem; line-height: 2.125rem; letter-spacing: -0.02em; font-weight: 800; }
+@utility t-title2 { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.75rem; letter-spacing: -0.015em; font-weight: 700; }
+@utility t-title3 { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.75rem; letter-spacing: -0.015em; font-weight: 700; }
+@utility t-headline { font-size: 1rem; line-height: 1.375rem; letter-spacing: -0.011em; font-weight: 600; }
+/* Minimal 16px supaya Safari iPhone tidak zoom saat isian disentuh */
+@utility t-body { font-size: 1rem; line-height: 1.4rem; letter-spacing: -0.011em; }
+@utility t-callout { font-size: 1rem; line-height: 1.375rem; letter-spacing: -0.011em; }
+@utility t-sub { font-size: 0.9375rem; line-height: 1.375rem; letter-spacing: -0.009em; }
+@utility t-foot { font-size: 0.8125rem; line-height: 1.125rem; letter-spacing: -0.003em; }
 @utility t-caption { font-size: 0.75rem; line-height: 1rem; }
-@utility t-caption2 { font-size: 0.6875rem; line-height: 0.8125rem; letter-spacing: 0.004rem; }
+@utility t-label { font-size: 0.6875rem; line-height: 0.875rem; letter-spacing: 0.06em; font-weight: 600; text-transform: uppercase; }
+@utility t-caption2 { font-size: 0.6875rem; line-height: 0.875rem; letter-spacing: 0.01em; }
 
 @utility material {
   background-color: var(--material);

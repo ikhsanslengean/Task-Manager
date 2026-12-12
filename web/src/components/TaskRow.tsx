@@ -286,7 +286,7 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
               if (e.key === 'Enter' && !pending) onOpen(t.id);
             }}
             className={cx(
-              't-body leading-snug font-semibold focus-visible:underline focus-visible:outline-none lg:text-[15px]',
+              't-headline focus-visible:underline focus-visible:outline-none lg:text-[15px]',
               done || checking ? 'text-label2 line-through decoration-label3' : 'text-label'
             )}
           >

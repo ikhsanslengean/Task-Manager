@@ -158,7 +158,7 @@ function SmartCard({
       <span className="pointer-events-none absolute -top-8 -right-6 h-24 w-24 rounded-full bg-white/20 blur-2xl" aria-hidden />
       <div className="relative flex items-start justify-between">
         <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,.4)]">{icon}</span>
-        <span className="t-title1 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,.15)]">{shown}</span>
+        <span className="t-display-num drop-shadow-[0_1px_2px_rgba(0,0,0,.15)]">{shown}</span>
       </div>
       <p className="t-headline lg:t-sub relative mt-2 text-white/90">{label}</p>
     </button>

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { AuthError } from './api';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import './index.css';
 
 const queryClient = new QueryClient({

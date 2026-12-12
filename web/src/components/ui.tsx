@@ -122,7 +122,7 @@ export function Group({
   return (
     <section className={cx('mt-7 first:mt-0', className)}>
       {header && (
-        <h2 className={cx('mb-1.5 flex items-baseline gap-2 px-4', big ? 't-title3 font-bold text-label' : 't-foot uppercase text-label2')}>{header}</h2>
+        <h2 className={cx('mb-1.5 flex items-baseline gap-2 px-4', big ? 't-title3 font-bold text-label' : 't-label text-label2')}>{header}</h2>
       )}
       <div className="overflow-hidden rounded-[14px] bg-card shadow-[inset_0_0_0_0.5px_var(--glass-edge),0_4px_24px_var(--glass-shade)] [&>*:last-child_.row-sep]:border-b-0">
         {children}

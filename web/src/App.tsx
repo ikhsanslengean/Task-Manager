@@ -110,7 +110,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col glass bg-[var(--sidebar)] lg:flex">
         <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
           <img src="/favicon.svg" alt="" className="h-8 w-8 rounded-[8px]" />
-          <span className="t-headline">Task Manager</span>
+          <span className="t-headline font-display text-[17px] font-bold tracking-[-0.01em]">Task Manager</span>
           {DEMO_MODE && <span className="t-caption2 ml-auto rounded-[5px] bg-ios-orange/20 px-1.5 py-0.5 font-semibold text-ios-orange-text">DEMO</span>}
         </div>
         <div className="px-3">
@@ -231,7 +231,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
                 onClick={() => go(n.id)}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10px] font-medium transition-colors',
+                  'flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[11px] font-semibold tracking-[0.01em] transition-colors',
                   active ? 'bg-accent/15 text-accent-text' : 'text-label2'
                 )}
               >
