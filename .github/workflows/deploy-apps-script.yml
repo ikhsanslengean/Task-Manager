@@ -37,6 +37,7 @@ jobs:
           SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
         run: |
           test -n "$CLASPRC_JSON" || { echo "Secret CLASPRC_JSON kosong"; exit 1; }
+          SCRIPT_ID=$(printf '%s' "$SCRIPT_ID" | tr -d '[:space:]')
           test -n "$SCRIPT_ID" || { echo "Secret SCRIPT_ID kosong"; exit 1; }
           echo "$CLASPRC_JSON" > ~/.clasprc.json
           printf '{"scriptId":"%s","rootDir":"."}' "$SCRIPT_ID" > .clasp.json
@@ -49,9 +50,13 @@ jobs:
           DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
+          DEPLOYMENT_ID=$(printf '%s' "$DEPLOYMENT_ID" | tr -d '[:space:]')
           test -n "$DEPLOYMENT_ID" || { echo "Secret DEPLOYMENT_ID kosong"; exit 1; }
           DESC="${GITHUB_SHA::7} $(printf '%s' "${COMMIT_MSG:-manual}" | head -n1 | cut -c1-80)"
-          clasp deploy -i "$DEPLOYMENT_ID" -d "$DESC"
+          OUT=$(clasp deploy -i "$DEPLOYMENT_ID" -d "$DESC" 2>&1) || true
+          echo "$OUT"
+          # clasp 3 keluar dengan kode 0 walau gagal, jadi cek teks hasilnya.
+          echo "$OUT" | grep -q '^Deployed' || { echo "Deploy gagal. Cek nilai secret DEPLOYMENT_ID (tanpa spasi, bukan URL lengkap)."; exit 1; }
 
       - name: Hapus kredensial
         if: always()
