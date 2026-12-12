@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronRight, ChevronsUpDown, Search, X } from 'lucide-react';
+import { Check, ChevronRight, ChevronsUpDown, Flag, Search, X } from 'lucide-react';
 import type { Priority, Status, Task } from '../api';
-import { dueState, relativeDue } from '../lib';
+import { doneLabel, dueState, relativeDue } from '../lib';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -36,19 +36,19 @@ export function StatusLabel({ s }: { s: Status }) {
 export function PriorityMark({ p }: { p: Priority }) {
   if (p !== 'High') return null;
   return (
-    <span
-      className="mr-1.5 inline-flex -translate-y-px items-center rounded-[6px] bg-gradient-to-br from-[#ff3b5c] to-[#d946ef] px-1.5 align-middle text-[11px] leading-[17px] font-bold text-white shadow-[0_2px_10px_rgba(255,59,92,.45)]"
-      aria-label="Prioritas High"
-      title="Prioritas High"
-    >
-      !!!
+    <span className="ml-1.5 inline-block -translate-y-px align-baseline text-ios-red-text" aria-label="Prioritas High" title="Prioritas High">
+      <Flag size={13} strokeWidth={2.5} fill="currentColor" aria-hidden />
     </span>
   );
 }
 
 export function DueText({ t, className }: { t: Task; className?: string }) {
+  if (t.status === 'Done') {
+    const label = doneLabel(t);
+    return label ? <span className={cx('whitespace-nowrap tabular-nums text-label2', className)}>{label}</span> : null;
+  }
   if (!t.due) return null;
-  const st = t.status === 'Done' ? 'none' : dueState(t);
+  const st = dueState(t);
   const color = st === 'overdue' ? 'text-ios-red-text' : st === 'today' ? 'text-ios-orange-text' : 'text-label2';
   return <span className={cx('whitespace-nowrap tabular-nums', color, className)}>{relativeDue(t.due)}</span>;
 }

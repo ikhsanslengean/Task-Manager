@@ -94,11 +94,12 @@ function Column({ status, tasks, onOpen }: { status: Status; tasks: Task[]; onOp
         background: `linear-gradient(180deg, color-mix(in srgb, ${STATUS_VAR[status]} 16%, transparent), color-mix(in srgb, ${STATUS_VAR[status]} 4%, transparent) 60%)`,
         boxShadow: `inset 0 0 0 0.5px color-mix(in srgb, ${STATUS_VAR[status]} 35%, transparent)${isOver ? `, 0 0 0 2px ${STATUS_VAR[status]}, 0 0 24px color-mix(in srgb, ${STATUS_VAR[status]} 40%, transparent)` : ''}`,
       }}
-      className="flex w-[84vw] max-w-80 shrink-0 snap-start flex-col rounded-[18px] p-2 transition-shadow sm:w-72 lg:w-auto lg:max-w-none"
+      className="flex w-[84vw] max-w-80 shrink-0 snap-start flex-col self-start rounded-[18px] p-2 transition-shadow sm:w-72 lg:w-auto lg:max-w-none"
     >
       <header className="flex items-center gap-2 px-2 pt-1 pb-2.5">
         <span className={cx('h-2.5 w-2.5 rounded-full', STATUS_TONE[status].dot)} style={{ boxShadow: `0 0 8px ${STATUS_VAR[status]}` }} />
         <h2 className="t-headline lg:t-sub">{status}</h2>
+        {status === 'Done' && <span className="t-caption text-label2">14 hari terakhir</span>}
         <span className="t-sub ml-auto text-label2 tabular-nums">{tasks.length}</span>
       </header>
       <div className="flex min-h-28 flex-col gap-2">
@@ -107,7 +108,6 @@ function Column({ status, tasks, onOpen }: { status: Status; tasks: Task[]; onOp
         ))}
         {!tasks.length && <p className="t-foot rounded-[10px] border border-dashed border-label3 px-2 py-8 text-center text-label2">Kosong</p>}
       </div>
-      {status === 'Done' && <p className="t-caption px-2 pt-2 text-label2">14 hari terakhir</p>}
     </section>
   );
 }
@@ -138,14 +138,13 @@ function CardBody({ t, lifted }: { t: Task; lifted?: boolean }) {
   const done = t.status === 'Done';
   return (
     <div className={cx('cursor-grab rounded-[12px] bg-card p-3 text-left backdrop-blur-md active:cursor-grabbing', lifted ? 'shadow-[0_16px_40px_rgba(0,0,0,.25)]' : 'shadow-[inset_0_0_0_0.5px_var(--glass-edge),0_2px_10px_var(--glass-shade)]')}>
-      <p className={cx('t-sub font-medium', done ? 'text-label2 line-through' : 'text-label')}>
-        <PriorityMark p={t.priority} />
+      <p className={cx('t-sub font-medium', done ? 'text-label2 line-through decoration-label3' : 'text-label')}>
         {t.title}
+        {!done && <PriorityMark p={t.priority} />}
       </p>
       {snippet && !done && <p className="t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
       <div className="t-foot mt-2 flex items-center gap-2">
         <DueText t={t} />
-        {t.priority === 'Low' && <span className="text-label2">Low</span>}
         {t.pic && <span className="ml-auto max-w-32 truncate text-label2">{t.pic}</span>}
       </div>
     </div>

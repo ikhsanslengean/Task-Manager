@@ -77,6 +77,19 @@ export function relativeDue(due: string, today = todayStr()): string {
   return fmtDate(due);
 }
 
+/** Label tanggal untuk task selesai: kapan selesainya, bukan jarak ke deadline lama. */
+export function doneLabel(t: Task, today = todayStr()): string {
+  const d = dayOf(t.done_at);
+  if (!d) return t.due ? fmtDate(t.due) : '';
+  const diff = daysBetween(today, d);
+  if (diff === 0) return 'Selesai hari ini';
+  if (diff === -1) return 'Selesai kemarin';
+  // Tanpa nama hari supaya muat di kolom tanggal: 'Selesai 10 Des'
+  const p = parts(d);
+  const yearSuffix = String(p.y) !== today.slice(0, 4) ? ` ${p.y}` : '';
+  return `Selesai ${p.d} ${BULAN[p.m - 1]}${yearSuffix}`;
+}
+
 /* ------------------------------------------------------------------ task */
 
 export const isActive = (t: Task) => t.status !== 'Done';

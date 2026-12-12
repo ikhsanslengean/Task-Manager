@@ -2,7 +2,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { CalendarDays, Check, ChevronDown, Ellipsis, Flag, Trash2, Undo2, UserRound } from 'lucide-react';
 import { PRIORITIES, STATUSES, type Task } from '../api';
 import { useDeleteTask, useSetStatus, useUpdateTask } from '../hooks';
-import { addDays, dueState, firstLine, relativeDue, todayStr } from '../lib';
+import { addDays, doneLabel, dueState, firstLine, relativeDue, todayStr } from '../lib';
 import { Menu, MenuPopover, STATUS_VAR, cx, useConfirm, type MenuItem } from './ui';
 
 const ACTION_W = 78;
@@ -48,12 +48,14 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
   const done = t.status === 'Done';
   const pending = t.id.startsWith('tmp-');
   const snippet = firstLine(t.description);
-  const showDue = !!t.due && !(hideDue && !done && t.due >= todayStr());
+  // Task selesai: tampilkan kapan selesainya, bukan "Telat N hari" dari deadline lama
+  const dueLabel = done ? doneLabel(t) : relativeDue(t.due);
+  const showDue = done ? !!dueLabel : !!t.due && !(hideDue && t.due >= todayStr());
   const overdue = showDue && !done && dueState(t) === 'overdue';
   const dueChip = showDue ? (
     <Chip className={overdue ? 'bg-ios-red/12 text-ios-red-text' : 'bg-fill text-label2'}>
       <CalendarDays size={12} strokeWidth={2.2} aria-hidden />
-      <span className="tabular-nums">{relativeDue(t.due)}</span>
+      <span className="tabular-nums">{dueLabel}</span>
     </Chip>
   ) : null;
   const picChip = t.pic ? (
@@ -294,7 +296,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
           </div>
           {/* Kolom (>=600px): teks polos; hanya status yang berbentuk chip karena bisa diklik */}
           <span className={cx('t-foot hidden truncate pt-0.5 tabular-nums @[600px]:block', overdue ? 'font-medium text-ios-red-text' : 'text-label2')}>
-            {showDue ? relativeDue(t.due) : !t.due && <span className="text-label3">—</span>}
+            {showDue ? dueLabel : !t.due && !done && <span className="text-label3">—</span>}
           </span>
           <span className="t-foot hidden truncate pt-0.5 text-center text-label2 @[600px]:block" title={t.pic || undefined}>
             {t.pic || <span className="text-label3">—</span>}
