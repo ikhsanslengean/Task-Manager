@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+.clasprc.json
+.DS_Store
+*.log
+apps-script/.clasp.json
+*.tsbuildinfo
+.claude/

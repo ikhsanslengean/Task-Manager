@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+ * Gaya Apple (Human Interface Guidelines).
+ * Font: SF Pro lewat font sistem di perangkat Apple; Inter di perangkat lain (SF Pro tidak boleh di-bundle).
+ * Warna: warna sistem iOS, light & dark mengikuti pengaturan perangkat.
+ */
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-label: var(--label);
+  --color-label2: var(--label2);
+  --color-label3: var(--label3);
+  --color-sep: var(--sep);
+  --color-fill: var(--fill);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-ios-blue: var(--blue);
+  --color-ios-green: var(--green);
+  --color-ios-red: var(--red);
+  --color-ios-orange: var(--orange);
+  --color-ios-yellow: var(--yellow);
+  --color-ios-indigo: var(--indigo);
+  --color-ios-purple: var(--purple);
+  --color-ios-gray: var(--gray);
+  --color-ios-red-text: var(--red-text);
+  --color-ios-orange-text: var(--orange-text);
+  --color-ios-green-text: var(--green-text);
+  --color-ios-indigo-text: var(--indigo-text);
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --bg-elev: #f2f2f7;
+  --card-elev: #ffffff;
+  --label: #000000;
+  --label2: rgba(60, 60, 67, 0.6);
+  --label3: rgba(60, 60, 67, 0.3);
+  --sep: rgba(60, 60, 67, 0.29);
+  --fill: rgba(118, 118, 128, 0.12);
+  --seg: #ffffff;
+  --material: rgba(249, 249, 249, 0.82);
+  --menu: rgba(250, 250, 250, 0.92);
+  --sidebar: #fafafc;
+
+  --blue: #007aff;
+  --green: #34c759;
+  --red: #ff3b30;
+  --orange: #ff9500;
+  --yellow: #ffcc00;
+  --indigo: #5856d6;
+  --purple: #af52de;
+  --gray: #8e8e93;
+  /* Varian kontras tinggi Apple untuk teks kecil (≥ 4.5:1) */
+  --red-text: #d70015;
+  --orange-text: #c93400;
+  --green-text: #248a3d;
+  --indigo-text: #3634a3;
+
+  --accent: var(--blue);
+  --accent-text: #0062cc;
+}
+
+[data-ws="personal"] {
+  --accent: #248a3d;
+  --accent-text: #248a3d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --bg-elev: #1c1c1e;
+    --card-elev: #2c2c2e;
+    --label: #ffffff;
+    --label2: rgba(235, 235, 245, 0.6);
+    --label3: rgba(235, 235, 245, 0.3);
+    --sep: rgba(84, 84, 88, 0.65);
+    --fill: rgba(118, 118, 128, 0.24);
+    --seg: #636366;
+    --material: rgba(29, 29, 31, 0.82);
+    --menu: rgba(44, 44, 46, 0.92);
+    --sidebar: #1c1c1e;
+
+    --blue: #0a84ff;
+    --green: #30d158;
+    --red: #ff453a;
+    --orange: #ff9f0a;
+    --yellow: #ffd60a;
+    --indigo: #5e5ce6;
+    --purple: #bf5af2;
+    --red-text: #ff6961;
+    --orange-text: #ffb340;
+    --green-text: #30db5b;
+    --indigo-text: #a5a3ff;
+
+    --accent-text: #409cff;
+  }
+  [data-ws="personal"] {
+    --accent: #30d158;
+    --accent-text: #30db5b;
+  }
+}
+
+/* Sheet & popup memakai warna "elevated" (berbeda di dark mode) */
+.sheet {
+  --bg: var(--bg-elev);
+  --card: var(--card-elev);
+}
+
+/* ------------------------------------------------------------ skala teks (Dynamic Type iOS) */
+@utility t-large { font-size: 2.125rem; line-height: 2.5625rem; letter-spacing: 0.023rem; font-weight: 700; }
+@utility t-title1 { font-size: 1.75rem; line-height: 2.125rem; letter-spacing: 0.022rem; font-weight: 700; }
+@utility t-title2 { font-size: 1.375rem; line-height: 1.75rem; letter-spacing: -0.016rem; font-weight: 700; }
+@utility t-title3 { font-size: 1.25rem; line-height: 1.5625rem; letter-spacing: -0.028rem; font-weight: 600; }
+@utility t-headline { font-size: 1.0625rem; line-height: 1.375rem; letter-spacing: -0.027rem; font-weight: 600; }
+@utility t-body { font-size: 1.0625rem; line-height: 1.375rem; letter-spacing: -0.027rem; }
+@utility t-callout { font-size: 1rem; line-height: 1.3125rem; letter-spacing: -0.02rem; }
+@utility t-sub { font-size: 0.9375rem; line-height: 1.25rem; letter-spacing: -0.015rem; }
+@utility t-foot { font-size: 0.8125rem; line-height: 1.125rem; letter-spacing: -0.005rem; }
+@utility t-caption { font-size: 0.75rem; line-height: 1rem; }
+@utility t-caption2 { font-size: 0.6875rem; line-height: 0.8125rem; letter-spacing: 0.004rem; }
+
+@utility material {
+  background-color: var(--material);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+html {
+  background: var(--bg);
+  color: var(--label);
+  -webkit-text-size-adjust: 100%;
+}
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pop-in { from { transform: scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes menu-in { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes check-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+@keyframes shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-12px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-7px); }
+  80% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

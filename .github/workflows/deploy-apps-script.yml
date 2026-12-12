@@ -1,0 +1,58 @@
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps-script/**'
+      - '.github/workflows/deploy-apps-script.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: apps-script-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps-script
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tes lokal
+        run: node test/harness.mjs
+
+      - name: Install clasp
+        run: npm install -g @google/clasp@3
+
+      - name: Siapkan kredensial dan project
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+        run: |
+          test -n "$CLASPRC_JSON" || { echo "Secret CLASPRC_JSON kosong"; exit 1; }
+          test -n "$SCRIPT_ID" || { echo "Secret SCRIPT_ID kosong"; exit 1; }
+          echo "$CLASPRC_JSON" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"."}' "$SCRIPT_ID" > .clasp.json
+
+      - name: Push kode
+        run: clasp push -f
+
+      - name: Update deployment produksi (URL tetap sama)
+        env:
+          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          test -n "$DEPLOYMENT_ID" || { echo "Secret DEPLOYMENT_ID kosong"; exit 1; }
+          DESC="${GITHUB_SHA::7} $(printf '%s' "${COMMIT_MSG:-manual}" | head -n1 | cut -c1-80)"
+          clasp deploy -i "$DEPLOYMENT_ID" -d "$DESC"
+
+      - name: Hapus kredensial
+        if: always()
+        run: rm -f ~/.clasprc.json

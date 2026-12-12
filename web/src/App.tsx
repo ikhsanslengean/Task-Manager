@@ -1,0 +1,253 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { CircleUserRound, Columns3, LayoutGrid, ListChecks, LogOut, NotebookPen, Plus, PlusCircle, RefreshCw } from 'lucide-react';
+import { AuthError, DEMO_MODE, pinStore, type Workspace } from './api';
+import { useTasks } from './hooks';
+import { fmtDateLong, isActive, todayStr } from './lib';
+import { PinScreen } from './components/PinScreen';
+import { HomeView } from './components/HomeView';
+import { TasksView, type Preset } from './components/TasksView';
+import { Board } from './components/Board';
+import { NotesView } from './components/NotesView';
+import { TaskSheet } from './components/TaskSheet';
+import { Button, Menu, Segmented, Spinner, cx, useScrolled } from './components/ui';
+
+type View = 'home' | 'tasks' | 'board' | 'notes';
+const NAV: { id: View; label: string; icon: typeof LayoutGrid; color: string; workOnly?: boolean }[] = [
+  { id: 'home', label: 'Home', icon: LayoutGrid, color: 'bg-ios-blue' },
+  { id: 'tasks', label: 'Tasks', icon: ListChecks, color: 'bg-ios-orange' },
+  { id: 'board', label: 'Board', icon: Columns3, color: 'bg-ios-indigo' },
+  { id: 'notes', label: 'Notes', icon: NotebookPen, color: 'bg-ios-yellow', workOnly: true },
+];
+const TITLE: Record<View, string> = { home: 'Home', tasks: 'Tasks', board: 'Board', notes: 'Catatan Issue' };
+const WS_OPTIONS = ['work', 'personal'] as const;
+const wsLabel = (w: Workspace) => (w === 'work' ? 'Work' : 'Personal');
+
+function readHash(): { view: View; ws: Workspace } {
+  const [v, w] = location.hash.replace('#', '').split('/');
+  const ws: Workspace = w === 'personal' || w === 'work' ? w : localStorage.getItem('tf_ws') === 'personal' ? 'personal' : 'work';
+  const view = (NAV.some((n) => n.id === v) ? v : 'home') as View;
+  return { view: view === 'notes' && ws === 'personal' ? 'home' : view, ws };
+}
+
+function greeting() {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: 'numeric', hour12: false }).format(new Date()));
+  return hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam';
+}
+
+export default function App() {
+  const [authed, setAuthed] = useState(!!pinStore.get());
+  if (!authed) return <PinScreen onOk={() => setAuthed(true)} />;
+  return <Main onLogout={() => setAuthed(false)} />;
+}
+
+function Main({ onLogout }: { onLogout: () => void }) {
+  const [{ view, ws }, setRoute] = useState(readHash);
+  const [preset, setPreset] = useState<{ p?: Preset; k: number }>({ k: 0 });
+  const [sheet, setSheet] = useState<{ id: string | null } | null>(null);
+  const [newNote, setNewNote] = useState(false);
+  const qc = useQueryClient();
+  const { data: tasks, error, isLoading, isFetching, refetch } = useTasks();
+  const scrolled = useScrolled(44);
+
+  const go = useCallback(
+    (v: View, w: Workspace = ws, p?: Preset) => {
+      const next = v === 'notes' && w === 'personal' ? 'home' : v;
+      localStorage.setItem('tf_ws', w);
+      history.replaceState(null, '', `#${next}/${w}`);
+      setRoute({ view: next, ws: w });
+      setPreset((x) => ({ p, k: x.k + 1 }));
+      window.scrollTo(0, 0);
+    },
+    [ws]
+  );
+
+  useEffect(() => {
+    const onHash = () => setRoute(readHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const add = useCallback(() => (view === 'notes' ? setNewNote(true) : setSheet({ id: null })), [view]);
+
+  // Pintasan keyboard: N = baru
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'n' && !document.querySelector('[role=dialog],[role=menu],[role=alertdialog]')) {
+        e.preventDefault();
+        add();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [add]);
+
+  const logout = useCallback(() => {
+    pinStore.clear();
+    qc.clear();
+    onLogout();
+  }, [qc, onLogout]);
+
+  useEffect(() => {
+    if (error instanceof AuthError) logout();
+  }, [error, logout]);
+
+  const nav = NAV.filter((n) => !n.workOnly || ws === 'work');
+  const activeCount = tasks?.filter((t) => t.workspace === ws && isActive(t)).length;
+  const addLabel = view === 'notes' ? 'Catatan Baru' : 'Task Baru';
+  const bigTitle = view === 'home' ? greeting() : TITLE[view];
+
+  return (
+    <div data-ws={ws} className="min-h-dvh bg-bg text-label">
+      {/* ------------------------------------------------ sidebar (iPad / desktop) */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r-[0.5px] border-sep bg-[var(--sidebar)] lg:flex">
+        <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
+          <img src="/favicon.svg" alt="" className="h-8 w-8 rounded-[8px]" />
+          <span className="t-headline">Task Manager</span>
+          {DEMO_MODE && <span className="t-caption2 ml-auto rounded-[5px] bg-ios-orange/20 px-1.5 py-0.5 font-semibold text-ios-orange-text">DEMO</span>}
+        </div>
+        <div className="px-3">
+          <Segmented label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
+        </div>
+        <nav className="mt-4 flex-1 space-y-0.5 px-2.5" aria-label="Menu">
+          {nav.map((n) => {
+            const active = view === n.id;
+            return (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => go(n.id)}
+                aria-current={active ? 'page' : undefined}
+                className={cx(
+                  'flex w-full items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-accent',
+                  active ? 'bg-accent font-medium text-white' : 'text-label hover:bg-fill'
+                )}
+              >
+                <span className={cx('flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-white', active ? 'bg-white/20' : n.color)}>
+                  <n.icon size={15} strokeWidth={2.2} />
+                </span>
+                <span className="flex-1 text-left">{n.label}</span>
+                {n.id === 'tasks' && activeCount !== undefined && <span className={cx('tabular-nums', active ? 'text-white/85' : 'text-label2')}>{activeCount}</span>}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="space-y-0.5 border-t-[0.5px] border-sep p-2.5">
+          <button type="button" onClick={add} className="flex w-full items-center gap-2.5 rounded-[8px] px-2 py-2 text-[15px] font-medium text-accent-text hover:bg-fill" title={`${addLabel} (N)`}>
+            <PlusCircle size={22} /> {addLabel}
+          </button>
+          <button type="button" onClick={logout} className="flex w-full items-center gap-2.5 rounded-[8px] px-2 py-2 text-[15px] text-label2 hover:bg-fill hover:text-label">
+            <LogOut size={20} className="ml-0.5" /> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <div className="pb-[calc(env(safe-area-inset-bottom)+72px)] lg:pb-12 lg:pl-[264px]">
+        {/* ------------------------------------------------ navigation bar */}
+        <header
+          className={cx(
+            'sticky top-0 z-30 pt-[env(safe-area-inset-top)] transition-[background-color,border-color] duration-200',
+            scrolled ? 'material border-b-[0.5px] border-sep' : 'border-b-[0.5px] border-transparent bg-bg'
+          )}
+        >
+          <div className={cx('mx-auto grid h-11 grid-cols-[1fr_auto_1fr] items-center px-2 lg:px-6', view === 'board' ? 'max-w-6xl' : 'max-w-3xl')}>
+            <div className="justify-self-start lg:hidden">
+              <Menu
+                label="Akun"
+                align="start"
+                className="flex h-11 w-11 items-center justify-center text-accent-text"
+                items={[
+                  ...(DEMO_MODE ? [{ section: 'Mode demo: data contoh di browser ini' }] : []),
+                  { label: 'Muat Ulang', icon: <RefreshCw size={17} />, onSelect: () => refetch() },
+                  { label: 'Keluar', icon: <LogOut size={17} />, destructive: true, onSelect: logout },
+                ]}
+              >
+                <CircleUserRound size={24} strokeWidth={1.75} />
+              </Menu>
+            </div>
+            <span className="hidden lg:block" />
+            <p className={cx('t-headline transition-opacity duration-200', scrolled ? 'opacity-100' : 'opacity-0')} aria-hidden={!scrolled}>
+              {TITLE[view]}
+            </p>
+            <div className="flex items-center gap-1 justify-self-end">
+              {isFetching && !isLoading && <Spinner className="h-4 w-4" />}
+              <button type="button" onClick={() => refetch()} aria-label="Muat ulang" title="Muat ulang" className="hidden h-11 w-11 items-center justify-center text-accent-text hover:opacity-70 lg:flex">
+                <RefreshCw size={19} />
+              </button>
+              <button
+                type="button"
+                onClick={add}
+                aria-label={addLabel}
+                title={`${addLabel} (N)`}
+                className="flex h-11 w-11 items-center justify-center text-accent-text hover:opacity-70 active:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <Plus size={26} strokeWidth={2} />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className={cx('mx-auto px-4 lg:px-8', view === 'board' ? 'max-w-6xl' : 'max-w-3xl')}>
+          {/* Large title */}
+          <div className="pb-5">
+            {view === 'home' && <p className="t-sub font-semibold text-label2">{fmtDateLong(todayStr())}</p>}
+            <h1 className="t-large">{bigTitle}</h1>
+            <Segmented className="mt-3 lg:hidden" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
+          </div>
+
+          {isLoading && view !== 'notes' && (
+            <div className="flex justify-center p-16">
+              <Spinner />
+            </div>
+          )}
+          {error && !(error instanceof AuthError) && (
+            <div className="t-sub mb-5 flex items-center gap-3 rounded-[12px] bg-ios-red/12 p-3 pl-4 text-ios-red-text">
+              <span className="flex-1">Gagal memuat data: {(error as Error).message}</span>
+              <Button variant="tinted" size="sm" onClick={() => refetch()}>
+                Coba Lagi
+              </Button>
+            </div>
+          )}
+
+          {tasks && view === 'home' && <HomeView tasks={tasks} workspace={ws} onOpen={(id) => setSheet({ id })} onFilter={(p) => go('tasks', ws, p)} />}
+          {tasks && view === 'tasks' && <TasksView key={`${ws}-${preset.k}`} tasks={tasks} workspace={ws} preset={preset.p} onOpen={(id) => setSheet({ id })} />}
+          {tasks && view === 'board' && <Board tasks={tasks} workspace={ws} onOpen={(id) => setSheet({ id })} />}
+          {view === 'notes' && <NotesView creating={newNote} onCreated={() => setNewNote(false)} />}
+        </main>
+      </div>
+
+      {/* ------------------------------------------------ tab bar (iPhone) */}
+      <nav className="material fixed inset-x-0 bottom-0 z-30 border-t-[0.5px] border-sep pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Menu">
+        <div className="mx-auto flex max-w-lg">
+          {nav.map((n) => {
+            const active = view === n.id;
+            return (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => go(n.id)}
+                aria-current={active ? 'page' : undefined}
+                className={cx('flex h-[50px] flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium', active ? 'text-accent-text' : 'text-label2')}
+              >
+                <n.icon size={24} strokeWidth={active ? 2.2 : 1.75} />
+                {n.label}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {sheet && (
+        <TaskSheet
+          key={sheet.id ?? 'new'}
+          id={sheet.id}
+          workspace={ws}
+          fallback={sheet.id ? tasks?.find((t) => t.id === sheet.id) : undefined}
+          onClose={() => setSheet(null)}
+        />
+      )}
+    </div>
+  );
+}

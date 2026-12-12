@@ -1,0 +1,115 @@
+/**
+ * Fungsi sekali jalan. Jalankan dari editor Apps Script (pilih fungsi -> Run).
+ */
+
+/**
+ * Siapkan sheet tambahan (Log, _Meta). Sheet Work, Personal, dan Notes TIDAK disentuh.
+ * Jalankan sekali setelah SPREADSHEET_ID diisi.
+ */
+function setupSheets() {
+  var ss = ss_();
+  ['Work', 'Personal', 'Notes'].forEach(function (n) {
+    if (!ss.getSheetByName(n)) throw new Error('Sheet "' + n + '" tidak ditemukan. Cek SPREADSHEET_ID.');
+  });
+  logSheet_();
+  metaSheet_();
+  Logger.log('Siap. Work: ' + readTasks_('work').length + ' task, Personal: ' + readTasks_('personal').length + ', Notes: ' + readNotes_().length);
+}
+
+/** Pasang 4 trigger reminder + backup mingguan. Aman dijalankan ulang (trigger lama dihapus). */
+function setupTriggers() {
+  var managed = ['morningBriefing', 'hourlyCheck', 'waitingFollowup', 'eveningRecap', 'weeklyBackup'];
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (managed.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('morningBriefing').timeBased().everyDays(1).atHour(7).nearMinute(30).inTimezone(TZ).create();
+  ScriptApp.newTrigger('hourlyCheck').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('waitingFollowup').timeBased().everyDays(1).atHour(10).nearMinute(0).inTimezone(TZ).create();
+  ScriptApp.newTrigger('eveningRecap').timeBased().everyDays(1).atHour(16).nearMinute(30).inTimezone(TZ).create();
+  ScriptApp.newTrigger('weeklyBackup').timeBased().onWeekDay(ScriptApp.WeekDay.SUNDAY).atHour(22).inTimezone(TZ).create();
+  Logger.log('Trigger terpasang: ' + managed.join(', '));
+}
+
+/**
+ * Daftarkan webhook Telegram ke URL web app.
+ * Isi Script Property WEBAPP_URL dengan URL deployment (…/exec) dulu.
+ */
+function setWebhook() {
+  var url = prop_('WEBAPP_URL', true) + '?secret=' + encodeURIComponent(prop_('WEBHOOK_SECRET', true));
+  var res = tg_('setWebhook', {
+    url: url,
+    allowed_updates: ['message', 'edited_message', 'callback_query'],
+    drop_pending_updates: true,
+  });
+  Logger.log(JSON.stringify(res));
+  tg_('setMyCommands', {
+    commands: [
+      { command: 'today', description: 'Deadline hari ini, overdue, P1' },
+      { command: 'overdue', description: 'Yang lewat deadline' },
+      { command: 'waiting', description: 'Menunggu dept lain' },
+      { command: 'list', description: 'Semua task aktif' },
+      { command: 'done', description: 'Tandai selesai' },
+      { command: 'add', description: 'Input manual tanpa AI' },
+      { command: 'stats', description: 'Ringkasan' },
+      { command: 'help', description: 'Bantuan' },
+    ],
+  });
+}
+
+function webhookInfo() {
+  Logger.log(JSON.stringify(tg_('getWebhookInfo', {})));
+}
+
+/** Tes cepat dari editor: kirim pesan ke CHAT_ID. */
+function testTelegram() {
+  sendMessage_('👋 Bot terhubung. ' + nowIso_());
+}
+
+/** Tes AI dari editor. */
+function testAi() {
+  Logger.log(JSON.stringify(aiParseTask_('follow up data drop BNA123 ke Transport, deadline Senin, High')));
+}
+
+/* ------------------------------------------------------------------ perawatan */
+
+function weeklyBackup() {
+  safeRun_('weeklyBackup', function () {
+    var ss = ss_();
+    var file = DriveApp.getFileById(ss.getId());
+    var name = ss.getName() + ' · backup ' + todayStr_();
+    var folderId = prop_('BACKUP_FOLDER_ID');
+    var copy = folderId ? file.makeCopy(name, DriveApp.getFolderById(folderId)) : file.makeCopy(name);
+
+    // Simpan 8 backup terakhir saja
+    if (folderId) {
+      var files = [];
+      var it = DriveApp.getFolderById(folderId).getFiles();
+      while (it.hasNext()) {
+        var f = it.next();
+        if (f.getName().indexOf(ss.getName() + ' · backup ') === 0) files.push(f);
+      }
+      files.sort(function (a, b) {
+        return b.getDateCreated() - a.getDateCreated();
+      });
+      files.slice(8).forEach(function (f) {
+        f.setTrashed(true);
+      });
+    }
+    Logger.log('Backup: ' + copy.getUrl());
+  });
+}
+
+/** Kirim error ke Telegram, maksimal 1 pesan per konteks per 10 menit supaya tidak banjir. */
+function reportError_(context, err) {
+  var msg = String((err && err.stack) || err);
+  Logger.log('[' + context + '] ' + msg);
+  try {
+    var cache = CacheService.getScriptCache();
+    var key = 'err:' + context.slice(0, 40);
+    if (cache.get(key)) return;
+    cache.put(key, '1', 600);
+    sendMessage_('🐞 <b>Error</b> · ' + escHtml_(context) + '\n<pre>' + escHtml_(msg.slice(0, 1500)) + '</pre>');
+  } catch (e) {
+    Logger.log('Gagal kirim error ke Telegram: ' + e);
+  }
+}
