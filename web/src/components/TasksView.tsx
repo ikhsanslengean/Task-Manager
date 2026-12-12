@@ -107,7 +107,7 @@ export function TasksView({
   const searchBar = (
     <div className="flex items-center gap-2">
       <SearchField value={q} onChange={onSearch} placeholder={`Cari judul, deskripsi, ${picLabel}`} />
-      <Menu label="Filter" items={menuItems} className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', filtering ? 'bg-accent text-white' : 'text-accent-text hover:bg-fill')}>
+      <Menu label="Filter" items={menuItems} className={cx('flex h-9 w-9 max-lg:h-8 max-lg:w-8 shrink-0 items-center justify-center rounded-full', filtering ? 'bg-accent text-white' : 'text-accent-text hover:bg-fill')}>
         <ListFilter size={20} />
       </Menu>
     </div>
@@ -118,7 +118,7 @@ export function TasksView({
       {titleSlot ? createPortal(searchBar, titleSlot) : searchBar}
 
       <Segmented
-        className={titleSlot ? undefined : 'mt-3'}
+        className={titleSlot ? undefined : 'mt-2'}
         label="Status"
         tone="tint"
         value={view}

@@ -108,7 +108,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
     <Menu
       label={`Status: ${t.status}. Ganti status`}
       items={statusItems}
-      className="relative inline-flex h-[24px] items-center gap-1 rounded-full pr-1.5 pl-2 text-[12px] after:absolute after:-inset-x-1 after:-inset-y-3 leading-none font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent"
+      className="relative inline-flex h-[24px] items-center gap-1 rounded-full pr-1.5 pl-2 text-[12px] m:h-[21px] m:gap-[3px] m:pr-1 m:pl-1.5 m:text-[11px] after:absolute after:-inset-x-1 after:-inset-y-3 leading-none font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent"
     >
       <span
         className="pointer-events-none absolute inset-0 rounded-full"
@@ -117,7 +117,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
       />
       <span className="relative h-[6px] w-[6px] rounded-full" style={{ background: tint }} aria-hidden />
       <span className="relative" style={{ color: `var(--st-${t.status.toLowerCase()}-text)` }}>{t.status}</span>
-      <ChevronDown size={12} strokeWidth={2.5} className="relative text-label2" aria-hidden />
+      <ChevronDown size={12} strokeWidth={2.5} className="relative text-label2 m:size-[10px]" aria-hidden />
     </Menu>
   );
 
@@ -240,7 +240,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
       >
         {!done && (
           <span
-            className="absolute top-3 bottom-3 left-[5px] w-[3px] rounded-full m:top-2.5 m:bottom-2.5"
+            className="absolute top-3 bottom-3 left-[5px] w-[3px] rounded-full m:top-2 m:bottom-2"
             style={{ background: STATUS_VAR[t.status], boxShadow: `0 0 6px color-mix(in srgb, ${STATUS_VAR[t.status]} 60%, transparent)` }}
             aria-hidden
           />
@@ -252,11 +252,11 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
             e.stopPropagation();
             toggleDone();
           }}
-          className={cx('ml-3 flex w-9 shrink-0 items-start justify-center self-stretch pt-3 m:w-8 m:pt-2.5', 'focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent')}
+          className={cx('ml-3 flex w-9 shrink-0 items-start justify-center self-stretch pt-3 m:w-8 m:pt-2', 'focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent')}
         >
           <span
             className={cx(
-              'flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors m:h-5 m:w-5',
+              'flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors m:h-[18px] m:w-[18px]',
               done || checking ? 'bg-st-done' : 'border-[1.5px] border-label3',
               checking && 'animate-[check-glow_.6s_ease-out]'
             )}
@@ -267,7 +267,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
 
         {/* Baris sempit (iPhone, panel kecil): status di kanan atas, due dan PIC sebagai chip di bawah judul.
             Baris >=600px: kolom tetap judul | due | PIC | status. PIC di tengah kolomnya supaya jarak ke due dan ke status seimbang. */}
-        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 m:py-2.5 [display:flow-root] @[600px]:grid @[600px]:grid-cols-[minmax(0,1fr)_96px_minmax(0,104px)_92px] @[600px]:items-start @[600px]:gap-x-3 @[600px]:pr-3">
+        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 m:py-2 [display:flow-root] @[600px]:grid @[600px]:grid-cols-[minmax(0,1fr)_96px_minmax(0,104px)_92px] @[600px]:items-start @[600px]:gap-x-3 @[600px]:pr-3">
           {!done && !pending && <div className="float-right mb-1 ml-3 @[600px]:hidden">{statusBtn}</div>}
           <div className="min-w-0">
             <h3
@@ -276,16 +276,16 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
                 if (e.key === 'Enter' && !pending) onOpen(t.id);
               }}
               className={cx(
-                't-headline focus-visible:underline focus-visible:outline-none lg:text-[15px] m:text-[15px] m:leading-5',
+                't-headline focus-visible:underline focus-visible:outline-none lg:text-[15px] m:text-[14px] m:leading-[19px]',
                 done || checking ? 'text-label2 line-through decoration-label3' : 'text-label'
               )}
             >
               {t.title}
               {high && <Flag size={13} strokeWidth={2.5} fill="currentColor" className="ml-1.5 inline-block -translate-y-px text-ios-red-text" aria-label="Prioritas High" />}
             </h3>
-            {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2 m:mt-0.5 m:line-clamp-1 m:text-[13px] m:leading-[18px]">{snippet}</p>}
+            {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2 m:mt-0.5 m:line-clamp-1 m:text-[12px] m:leading-4">{snippet}</p>}
             {(showDue || t.pic || prog) && (
-              <div className="t-foot mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-label2 @[600px]:hidden">
+              <div className="t-foot mt-1 m:text-[12px] m:leading-4 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-label2 @[600px]:hidden">
                 {showDue && (
                   <span className={cx('inline-flex items-center gap-1 tabular-nums', overdue && 'font-medium text-ios-red-text')}>
                     <CalendarDays size={13} strokeWidth={2.2} aria-hidden />

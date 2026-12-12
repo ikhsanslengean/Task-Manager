@@ -130,7 +130,7 @@ export function Group({
   className?: string;
 }) {
   return (
-    <section className={cx('mt-7 first:mt-0 max-lg:mt-5 max-lg:first:mt-0', className)}>
+    <section className={cx('mt-7 first:mt-0 max-lg:mt-4 max-lg:first:mt-0', className)}>
       {header && (
         <h2 className={cx('mb-1.5 flex items-baseline gap-2 px-4', big ? 't-title3 font-bold text-label' : 't-label text-label2')}>{header}</h2>
       )}
@@ -249,7 +249,7 @@ export function Segmented<T extends string>({
               aria-checked={on}
               onClick={() => onChange(o)}
               className={cx(
-                't-foot relative min-w-0 flex-1 truncate rounded-[9px] px-1 py-[7px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+                't-foot relative min-w-0 flex-1 truncate rounded-[9px] px-1 py-[7px] max-lg:py-[5px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
                 on ? 'font-semibold text-white' : 'font-medium text-label2 hover:text-label'
               )}
             >
@@ -348,7 +348,7 @@ function TintSegmented<T extends string>({
             onClick={() => onChange(o)}
             style={on ? { color: text } : undefined}
             className={cx(
-              't-foot relative flex-auto rounded-[9px] px-1.5 py-[7px] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+              't-foot relative flex-auto rounded-[9px] px-1.5 py-[7px] max-lg:py-[5px] max-lg:text-[12px] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
               on ? 'font-semibold' : 'font-medium text-label2 hover:text-label'
             )}
           >
@@ -370,7 +370,7 @@ export function SearchField({ value, onChange, placeholder = 'Cari' }: { value: 
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="t-body lg:t-sub h-9 w-full rounded-[10px] bg-fill pr-8 pl-8 text-label outline-none placeholder:text-label2 focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-search-cancel-button]:hidden"
+        className="t-body lg:t-sub h-9 max-lg:h-8 max-lg:text-[14px] w-full rounded-[10px] bg-fill pr-8 pl-8 text-label outline-none placeholder:text-label2 focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button

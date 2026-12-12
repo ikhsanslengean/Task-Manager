@@ -235,7 +235,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
                 </Menu>
               </div>
             </div>
-            <Segmented className="mt-3 lg:hidden" tone="accent" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
+            <Segmented className="mt-2 lg:hidden" tone="accent" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
           </div>
 
           {isLoading && view !== 'notes' && (
