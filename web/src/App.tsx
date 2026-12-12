@@ -125,9 +125,12 @@ function Main({ onLogout }: { onLogout: () => void }) {
           <Logo size={44} />
           <div className="min-w-0">
             <p className="font-display text-[20px] leading-6 font-extrabold tracking-[-0.02em] whitespace-nowrap text-label">Task <span className="brand-grad">Manager</span></p>
-            <p className="t-caption mt-0.5 flex items-center gap-1.5 text-label2">
-              {wsLabel(ws)} · dibantu AI
-              {DEMO_MODE && <span className="t-caption2 rounded-[5px] bg-ios-orange/20 px-1.5 py-px font-semibold text-ios-orange-text">DEMO</span>}
+            {/* Tagline dua baris: satu baris tidak muat di lebar sidebar */}
+            <p className="t-caption mt-1 leading-[15px] text-label2">
+              Organized work,
+              <br />
+              measured results
+              {DEMO_MODE && <span className="t-caption2 ml-1.5 inline-block rounded-[5px] bg-ios-orange/20 px-1.5 py-px align-[1px] font-semibold text-ios-orange-text">DEMO</span>}
             </p>
           </div>
         </div>
