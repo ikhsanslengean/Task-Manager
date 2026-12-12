@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { cx, inputCls } from './ui';
 
 /**
@@ -69,7 +69,26 @@ export function DescriptionEditor({
   label?: string;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  const rows = Math.max(minRows, value.split('\n').length + 1);
+
+  // Tinggi mengikuti isi, termasuk baris yang terlipat karena kalimat panjang, supaya semua teks terlihat.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight + 2}px`;
+    };
+    fit();
+    // Hitung ulang hanya saat lebar berubah (mis. panel/jendela diubah ukurannya)
+    let w = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === w) return;
+      w = el.clientWidth;
+      fit();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [value]);
 
   function applyMarker(prefix: string) {
     const el = ref.current;
@@ -112,13 +131,13 @@ export function DescriptionEditor({
     <div>
       <textarea
         ref={ref}
-        rows={rows}
+        rows={minRows}
         value={value}
         aria-label={label}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
-        className={cx(inputCls, 'block resize-none py-[11px]')}
+        className={cx(inputCls, 'block resize-none overflow-hidden py-[11px]')}
       />
       <div className="flex gap-1.5 pb-2.5" aria-label="Sisipkan format">
         {MARKERS.map((m) => (
