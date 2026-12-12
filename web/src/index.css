@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
  * Gaya Apple (Human Interface Guidelines) + arah "Liquid Glass + aurora".
@@ -48,7 +49,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #eef0fa;
   --card: rgba(255, 255, 255, 0.74);
   --bg-elev: #f4f5fb;
@@ -108,61 +109,61 @@
   --aurora-3: rgba(132, 204, 22, 0.16);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #05060f;
-    --card: rgba(30, 32, 48, 0.62);
-    --bg-elev: #12131f;
-    --card-elev: #1d1f2e;
-    --label: #ffffff;
-    --label2: rgba(235, 235, 245, 0.6);
-    --label3: rgba(235, 235, 245, 0.3);
-    --sep: rgba(84, 84, 88, 0.65);
-    --fill: rgba(118, 118, 128, 0.24);
-    --seg: #636366;
-    --material: rgba(20, 22, 36, 0.55);
-    --menu: rgba(36, 38, 56, 0.9);
-    --sidebar: rgba(16, 18, 30, 0.5);
-    --glass-edge: rgba(255, 255, 255, 0.1);
-    --glass-shade: rgba(0, 0, 0, 0.35);
+/* Tema gelap: dipasang lewat atribut data-theme di <html> (lihat theme.ts) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #05060f;
+  --card: rgba(30, 32, 48, 0.62);
+  --bg-elev: #12131f;
+  --card-elev: #1d1f2e;
+  --label: #ffffff;
+  --label2: rgba(235, 235, 245, 0.6);
+  --label3: rgba(235, 235, 245, 0.3);
+  --sep: rgba(84, 84, 88, 0.65);
+  --fill: rgba(118, 118, 128, 0.24);
+  --seg: #636366;
+  --material: rgba(20, 22, 36, 0.55);
+  --menu: rgba(36, 38, 56, 0.9);
+  --sidebar: rgba(16, 18, 30, 0.5);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --glass-shade: rgba(0, 0, 0, 0.35);
 
-    --st-todo: #4c8dff;
-    --st-progress: #a78bfa;
-    --st-waiting: #ffa630;
-    --st-done: #2ee6b4;
-    --st-todo-text: #7fb0ff;
-    --st-progress-text: #c4b1ff;
-    --st-waiting-text: #ffbe63;
-    --st-done-text: #5cf0c6;
+  --st-todo: #4c8dff;
+  --st-progress: #a78bfa;
+  --st-waiting: #ffa630;
+  --st-done: #2ee6b4;
+  --st-todo-text: #7fb0ff;
+  --st-progress-text: #c4b1ff;
+  --st-waiting-text: #ffbe63;
+  --st-done-text: #5cf0c6;
 
-    --aurora-1: rgba(64, 104, 255, 0.36);
-    --aurora-2: rgba(147, 51, 234, 0.32);
-    --aurora-3: rgba(219, 39, 119, 0.24);
+  --aurora-1: rgba(64, 104, 255, 0.36);
+  --aurora-2: rgba(147, 51, 234, 0.32);
+  --aurora-3: rgba(219, 39, 119, 0.24);
 
-    --blue: #0a84ff;
-    --green: #30d158;
-    --red: #ff453a;
-    --orange: #ff9f0a;
-    --yellow: #ffd60a;
-    --indigo: #5e5ce6;
-    --purple: #bf5af2;
-    --red-text: #ff6961;
-    --orange-text: #ffb340;
-    --green-text: #30db5b;
-    --indigo-text: #a5a3ff;
+  --blue: #0a84ff;
+  --green: #30d158;
+  --red: #ff453a;
+  --orange: #ff9f0a;
+  --yellow: #ffd60a;
+  --indigo: #5e5ce6;
+  --purple: #bf5af2;
+  --red-text: #ff6961;
+  --orange-text: #ffb340;
+  --green-text: #30db5b;
+  --indigo-text: #a5a3ff;
 
-    --accent: #5b7cff;
-    --accent2: #a66bff;
-    --accent-text: #8fa6ff;
-  }
-  [data-ws="personal"] {
-    --accent: #14c997;
-    --accent2: #22d3ee;
-    --accent-text: #5cf0c6;
-    --aurora-1: rgba(20, 201, 151, 0.3);
-    --aurora-2: rgba(34, 211, 238, 0.26);
-    --aurora-3: rgba(132, 204, 22, 0.14);
-  }
+  --accent: #5b7cff;
+  --accent2: #a66bff;
+  --accent-text: #8fa6ff;
+}
+:root[data-theme="dark"] [data-ws="personal"] {
+  --accent: #14c997;
+  --accent2: #22d3ee;
+  --accent-text: #5cf0c6;
+  --aurora-1: rgba(20, 201, 151, 0.3);
+  --aurora-2: rgba(34, 211, 238, 0.26);
+  --aurora-3: rgba(132, 204, 22, 0.14);
 }
 
 /* Sheet & popup memakai warna "elevated" (berbeda di dark mode) */
@@ -282,11 +283,9 @@
   animation: brand-shine 5s cubic-bezier(0.4, 0, 0.2, 1) 0.4s infinite both;
 }
 /* Mode terang: aksen digelapkan sedikit supaya kontras teks cukup */
-@media (prefers-color-scheme: light) {
-  .brand-grad {
-    --brand-a: color-mix(in srgb, var(--accent) 80%, #000);
-    --brand-b: color-mix(in srgb, var(--accent2) 80%, #000);
-  }
+:root[data-theme="light"] .brand-grad {
+  --brand-a: color-mix(in srgb, var(--accent) 80%, #000);
+  --brand-b: color-mix(in srgb, var(--accent2) 80%, #000);
 }
 @keyframes brand-shine {
   0% { background-position: 120% 0, 0 0; }

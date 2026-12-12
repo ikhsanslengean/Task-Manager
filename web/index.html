@@ -3,9 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#05060f" />
+    <script>
+      // Pasang tema sebelum halaman tampil supaya tidak berkedip. Default: gelap. Lihat src/theme.ts.
+      (function () {
+        var p = 'dark';
+        try { p = localStorage.getItem('tf_theme') || 'dark'; } catch (e) {}
+        var dark = p === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : p !== 'light';
+        var el = document.documentElement;
+        el.dataset.theme = dark ? 'dark' : 'light';
+        el.style.colorScheme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name=theme-color]').content = dark ? '#05060f' : '#eef0fa';
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />

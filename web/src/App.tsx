@@ -14,6 +14,8 @@ import { HeaderSummary } from './components/HeaderSummary';
 import { TasksInsight } from './components/TasksInsight';
 import { Logo } from './components/Logo';
 import { Button, Menu, Segmented, Spinner, cx, useMedia, useScrolled } from './components/ui';
+import { ThemeSwitch } from './components/ThemeSwitch';
+import { setThemePref, THEME_LABEL, useThemePref, type ThemePref } from './theme';
 
 type View = 'home' | 'tasks' | 'board' | 'notes';
 const NAV: { id: View; label: string; icon: typeof LayoutGrid; color: string; workOnly?: boolean }[] = [
@@ -52,6 +54,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
   const qc = useQueryClient();
   const { data: tasks, error, isLoading, isFetching, refetch } = useTasks();
   const scrolled = useScrolled(44);
+  const theme = useThemePref();
 
   const go = useCallback(
     (v: View, w: Workspace = ws, p?: Preset) => {
@@ -160,6 +163,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
             );
           })}
         </nav>
+        <ThemeSwitch className="pb-2.5" />
         <div className="space-y-0.5 border-t-[0.5px] border-sep p-2.5">
           <button type="button" onClick={add} className="flex w-full items-center gap-2.5 rounded-[8px] px-2 py-2 text-[15px] font-medium text-accent-text hover:bg-fill" title={`${addLabel} (N)`}>
             {view === 'notes' ? <SquarePen size={21} className="ml-0.5" /> : <PlusCircle size={22} />} {addLabel}
@@ -221,6 +225,9 @@ function Main({ onLogout }: { onLogout: () => void }) {
                   items={[
                     ...(DEMO_MODE ? [{ section: 'Mode demo: data contoh di browser ini' }] : []),
                     { label: 'Muat ulang', icon: <RefreshCw size={17} />, onSelect: () => refetch() },
+                    { section: 'Tampilan' },
+                    ...(['dark', 'light', 'system'] as ThemePref[]).map((v) => ({ label: THEME_LABEL[v], checked: theme === v, onSelect: () => setThemePref(v) })),
+                    'sep' as const,
                     { label: 'Keluar', icon: <LogOut size={17} />, destructive: true, onSelect: logout },
                   ]}
                 >
