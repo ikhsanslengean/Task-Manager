@@ -4,7 +4,7 @@ import { ListFilter, ListTodo, X } from 'lucide-react';
 import type { Status, Task, Workspace } from '../api';
 import { addDays, dayOf, groupByDue, todayStr } from '../lib';
 import { TaskRow } from './TaskRow';
-import { Empty, Group, Menu, SearchField, Segmented, STATUS_VAR, cx, type MenuItem } from './ui';
+import { Empty, Group, GroupHeader, Menu, SearchField, Segmented, STATUS_VAR, cx, type MenuItem } from './ui';
 
 export type StatusFilter = 'active' | Status | 'all';
 export type TimeFilter = 'any' | 'overdue' | 'today' | 'week' | 'recent';
@@ -153,13 +153,7 @@ export function TasksView({
           groups.map((g) => (
             <Group
               key={g.key}
-              big
-              header={
-                <>
-                  <span className={g.tone === 'danger' ? 'text-ios-red-text' : undefined}>{g.label}</span>
-                  <span className="t-sub font-normal text-label2 tabular-nums">{g.tasks.length}</span>
-                </>
-              }
+              header={<GroupHeader label={g.label} count={`${g.tasks.length} task`} danger={g.tone === 'danger'} />}
               footer={g.key === 'done' && g.tasks.length > 50 ? `Menampilkan 50 dari ${g.tasks.length}. Pakai pencarian untuk yang lebih lama.` : undefined}
             >
               {(g.key === 'done' ? g.tasks.slice(0, 50) : g.tasks).map((t) => (

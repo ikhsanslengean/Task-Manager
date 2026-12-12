@@ -106,6 +106,16 @@ export function BarButton({ strong, className, ...rest }: ButtonHTMLAttributes<H
 
 export const inputCls = 't-body lg:t-sub w-full bg-transparent text-label outline-none placeholder:text-label3';
 
+/** Judul grup daftar: label kecil kapital di kiri, jumlah di kanan. */
+export function GroupHeader({ label, count, danger = false }: { label: ReactNode; count: ReactNode; danger?: boolean }) {
+  return (
+    <>
+      <span className={danger ? 'text-ios-red-text' : undefined}>{label}</span>
+      <span className="ml-auto font-medium tracking-normal normal-case tabular-nums">{count}</span>
+    </>
+  );
+}
+
 export function Group({
   header,
   footer,

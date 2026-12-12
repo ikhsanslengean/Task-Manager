@@ -5,7 +5,7 @@ import { STATUSES, type NewImage, type Note, type NoteInput } from '../api';
 import { useDeleteNote, useMeta, useNoteImage, useNotes, useSaveNote } from '../hooks';
 import { compressImage, firstLine, fmtDate, fmtDateLong, fmtMonth, todayStr } from '../lib';
 import { DescriptionEditor, RichText } from './RichText';
-import { BarButton, Empty, Group, Menu, MenuSelect, Row, Sheet, SearchField, Spinner, STATUS_VAR, StatusLabel, cx, useConfirm, useLayer, type MenuItem } from './ui';
+import { BarButton, Empty, Group, GroupHeader, Menu, MenuSelect, Row, Sheet, SearchField, Spinner, STATUS_VAR, StatusLabel, cx, useConfirm, useLayer, type MenuItem } from './ui';
 
 const MAX_IMAGES = 5;
 
@@ -87,7 +87,7 @@ export function NotesView({
           </Group>
         )}
         {[...byMonth.entries()].map(([month, list]) => (
-          <Group key={month} big header={month === '0000-00' ? 'Tanpa tanggal' : fmtMonth(month + '-01')}>
+          <Group key={month} header={<GroupHeader label={month === '0000-00' ? 'Tanpa tanggal' : fmtMonth(month + '-01')} count={`${list.length} catatan`} />}>
             {list.map((n) => (
               <NoteRow key={n.id} n={n} selected={!!panelSlot && n.id === openId} onOpen={() => setOpenId(n.id)} />
             ))}
