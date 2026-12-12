@@ -268,7 +268,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
 
         {/* Baris sempit (iPhone, panel kecil): status di kanan atas, due dan PIC sebagai chip di bawah judul.
             Baris >=600px: kolom tetap judul | due | PIC | status, supaya sejajar di semua baris. */}
-        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 [display:flow-root] @[600px]:grid @[600px]:grid-cols-[minmax(0,1fr)_104px_minmax(0,116px)_104px] @[600px]:items-start @[600px]:gap-x-4 @[600px]:pr-4">
+        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 [display:flow-root] @[600px]:grid @[600px]:grid-cols-[minmax(0,1fr)_100px_minmax(0,96px)_96px] @[600px]:items-start @[600px]:gap-x-3 @[600px]:pr-3">
           {!done && !pending && <div className="float-right mb-1 ml-3 @[600px]:hidden">{statusBtn}</div>}
           <div className="min-w-0">
             <h3
@@ -299,7 +299,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
           <span className="t-foot hidden truncate pt-0.5 text-label2 @[600px]:block" title={t.pic || undefined}>
             {t.pic || <span className="text-label3">—</span>}
           </span>
-          <div className="hidden @[600px]:block">{!pending && statusBtn}</div>
+          <div className="hidden justify-end @[600px]:flex">{!pending && statusBtn}</div>
         </div>
       </div>
 
