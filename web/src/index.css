@@ -237,6 +237,35 @@
   color: transparent;
 }
 
+/* Badge menu sidebar: kaca bergradasi dengan warna masing-masing menu (--c) */
+.nav-badge {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c) 82%, #fff), color-mix(in srgb, var(--c) 82%, #000));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.22),
+    0 3px 10px color-mix(in srgb, var(--c) 40%, transparent);
+  transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.2s;
+}
+.group:hover .nav-badge:not(.is-active) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
+    0 5px 14px color-mix(in srgb, var(--c) 55%, transparent);
+}
+.nav-badge.is-active {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-badge { transition: none; }
+  .group:hover .nav-badge:not(.is-active) { transform: none; }
+}
+
 /* Judul "Manager": gradasi aksen + satu kilau saat halaman dibuka */
 .brand-grad {
   background-image:

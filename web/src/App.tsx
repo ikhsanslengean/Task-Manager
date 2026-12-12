@@ -17,10 +17,10 @@ import { Button, Menu, Segmented, Spinner, cx, useMedia, useScrolled } from './c
 
 type View = 'home' | 'tasks' | 'board' | 'notes';
 const NAV: { id: View; label: string; icon: typeof LayoutGrid; color: string; workOnly?: boolean }[] = [
-  { id: 'home', label: 'Home', icon: LayoutGrid, color: 'bg-ios-blue' },
-  { id: 'tasks', label: 'Tasks', icon: ListChecks, color: 'bg-ios-orange' },
-  { id: 'board', label: 'Board', icon: Columns3, color: 'bg-ios-indigo' },
-  { id: 'notes', label: 'Catatan', icon: NotebookPen, color: 'bg-ios-yellow', workOnly: true },
+  { id: 'home', label: 'Home', icon: LayoutGrid, color: 'var(--blue)' },
+  { id: 'tasks', label: 'Tasks', icon: ListChecks, color: 'var(--orange)' },
+  { id: 'board', label: 'Board', icon: Columns3, color: 'var(--indigo)' },
+  { id: 'notes', label: 'Catatan', icon: NotebookPen, color: 'var(--yellow)', workOnly: true },
 ];
 const TITLE: Record<View, string> = { home: 'Home', tasks: 'Tasks', board: 'Board', notes: 'Catatan issue' };
 const WS_OPTIONS = ['work', 'personal'] as const;
@@ -144,12 +144,12 @@ function Main({ onLogout }: { onLogout: () => void }) {
                 onClick={() => go(n.id)}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'flex w-full items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-accent',
+                  'group flex w-full items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-accent',
                   active ? 'bg-accent-grad glow font-medium text-white' : 'text-label hover:bg-fill'
                 )}
               >
-                <span className={cx('flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-white', active ? 'bg-white/20' : n.color)}>
-                  <n.icon size={15} strokeWidth={2.2} />
+                <span className={cx('nav-badge flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-white', active && 'is-active')} style={{ '--c': n.color } as React.CSSProperties}>
+                  <n.icon size={15} strokeWidth={2.2} className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]" />
                 </span>
                 <span className="flex-1 text-left">{n.label}</span>
                 {n.id === 'tasks' && activeCount !== undefined && <span className={cx('tabular-nums', active ? 'text-white/85' : 'text-label2')}>{activeCount}</span>}
