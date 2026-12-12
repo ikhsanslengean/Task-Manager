@@ -44,6 +44,14 @@ export function TasksView({
   const [status, setStatus] = useState<StatusFilter>(preset?.status ?? 'active');
   const [time, setTime] = useState<TimeFilter>(preset?.time ?? 'any');
   const [pic, setPic] = useState(preset?.pic ?? '');
+  // Saat mencari, hasil diambil dari semua status. Mengetuk status mempersempit hasil.
+  const [narrow, setNarrow] = useState(false);
+  const searching = !!q.trim();
+  const view: StatusFilter = searching && !narrow ? 'all' : status;
+  function onSearch(v: string) {
+    if (!q.trim() && v.trim()) setNarrow(false);
+    setQ(v);
+  }
 
   const today = todayStr();
   const scoped = useMemo(() => tasks.filter((t) => t.workspace === workspace), [tasks, workspace]);
@@ -65,8 +73,8 @@ export function TasksView({
     });
   }, [scoped, q, pic, time, today]);
   const filtered = useMemo(
-    () => base.filter((t) => (status === 'active' ? t.status !== 'Done' : status === 'all' || t.status === status)),
-    [base, status]
+    () => base.filter((t) => (view === 'active' ? t.status !== 'Done' : view === 'all' || t.status === view)),
+    [base, view]
   );
   const counts = useMemo(() => {
     const c: Record<string, number> = { active: 0 };
@@ -98,7 +106,7 @@ export function TasksView({
 
   const searchBar = (
     <div className="flex items-center gap-2">
-      <SearchField value={q} onChange={setQ} placeholder={`Cari judul, deskripsi, ${picLabel}`} />
+      <SearchField value={q} onChange={onSearch} placeholder={`Cari judul, deskripsi, ${picLabel}`} />
       <Menu label="Filter" items={menuItems} className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', filtering ? 'bg-accent text-white' : 'text-accent-text hover:bg-fill')}>
         <ListFilter size={20} />
       </Menu>
@@ -113,9 +121,12 @@ export function TasksView({
         className={titleSlot ? undefined : 'mt-3'}
         label="Status"
         tone="tint"
-        value={status}
+        value={view}
         options={SCOPES}
-        onChange={setStatus}
+        onChange={(s) => {
+          setStatus(s);
+          if (searching) setNarrow(true);
+        }}
         color={(s) => (s === 'active' || s === 'all' ? ['var(--accent)', 'var(--accent-text)'] : [STATUS_VAR[s], `var(--st-${s.toLowerCase()}-text)`])}
         render={(s) => (
           <>
@@ -124,6 +135,21 @@ export function TasksView({
           </>
         )}
       />
+
+      {searching && (
+        <p className="t-foot mt-3 px-1 text-label2">
+          {narrow ? (
+            <>
+              Hanya status {status === 'active' ? 'Aktif' : status}.{' '}
+              <button type="button" onClick={() => setNarrow(false)} className="font-medium text-accent-text hover:underline">
+                Cari di semua status
+              </button>
+            </>
+          ) : (
+            `${filtered.length} hasil dari semua status. Ketuk status untuk mempersempit.`
+          )}
+        </p>
+      )}
 
       {chips.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
