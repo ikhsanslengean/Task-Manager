@@ -266,7 +266,7 @@
   .group:hover .nav-badge:not(.is-active) { transform: none; }
 }
 
-/* Judul "Manager": gradasi aksen + satu kilau saat halaman dibuka */
+/* Judul "Manager": gradasi aksen + kilau yang menyapu berulang tiap ~5 detik */
 .brand-grad {
   background-image:
     linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.9) 50%, transparent 58%),
@@ -279,7 +279,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: brand-shine 1.3s cubic-bezier(0.4, 0, 0.2, 1) 0.4s both;
+  animation: brand-shine 5s cubic-bezier(0.4, 0, 0.2, 1) 0.4s infinite both;
 }
 /* Mode terang: aksen digelapkan sedikit supaya kontras teks cukup */
 @media (prefers-color-scheme: light) {
@@ -289,8 +289,8 @@
   }
 }
 @keyframes brand-shine {
-  from { background-position: 120% 0, 0 0; }
-  to { background-position: -20% 0, 0 0; }
+  0% { background-position: 120% 0, 0 0; }
+  28%, 100% { background-position: -20% 0, 0 0; }
 }
 
 /* Kilau AI di logo: membesar lalu meredup pelan tiap beberapa detik */
