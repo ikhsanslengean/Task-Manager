@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Baris task versi HP: layar < 1024px dan daftar lebih sempit dari 600px. Web (kolom) tidak terpengaruh. */
+@custom-variant m {
+  @media (width < 64rem) {
+    @container (width < 600px) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Gaya Apple (Human Interface Guidelines) + arah "Liquid Glass + aurora".

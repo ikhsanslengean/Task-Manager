@@ -130,7 +130,7 @@ export function Group({
   className?: string;
 }) {
   return (
-    <section className={cx('mt-7 first:mt-0', className)}>
+    <section className={cx('mt-7 first:mt-0 max-lg:mt-5 max-lg:first:mt-0', className)}>
       {header && (
         <h2 className={cx('mb-1.5 flex items-baseline gap-2 px-4', big ? 't-title3 font-bold text-label' : 't-label text-label2')}>{header}</h2>
       )}

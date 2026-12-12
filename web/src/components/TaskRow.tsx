@@ -52,12 +52,6 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
   const dueLabel = done ? doneLabel(t) : relativeDue(t.due);
   const showDue = done ? !!dueLabel : !!t.due && !(hideDue && t.due >= todayStr());
   const overdue = showDue && !done && dueState(t) === 'overdue';
-  const dueChip = showDue ? (
-    <Chip className={overdue ? 'bg-ios-red/12 text-ios-red-text' : 'bg-fill text-label2'}>
-      <CalendarDays size={12} strokeWidth={2.2} aria-hidden />
-      <span className="tabular-nums">{dueLabel}</span>
-    </Chip>
-  ) : null;
   const prog = !done ? checklistProgress(t.description) : null;
   const progDone = !!prog && prog.done === prog.total;
   const progChip = prog ? (
@@ -68,13 +62,6 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
       </span>
     </Chip>
   ) : null;
-  const picChip = t.pic ? (
-    <Chip className="bg-fill text-label2">
-      <UserRound size={12} strokeWidth={2.2} aria-hidden />
-      <span className="max-w-40 truncate">{t.pic}</span>
-    </Chip>
-  ) : null;
-
   const high = t.priority === 'High' && !done;
   const close = useCallback(() => setDx(0), [setDx]);
   function settle(v: number) {
@@ -253,7 +240,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
       >
         {!done && (
           <span
-            className="absolute top-3 bottom-3 left-[5px] w-[3px] rounded-full"
+            className="absolute top-3 bottom-3 left-[5px] w-[3px] rounded-full m:top-2.5 m:bottom-2.5"
             style={{ background: STATUS_VAR[t.status], boxShadow: `0 0 6px color-mix(in srgb, ${STATUS_VAR[t.status]} 60%, transparent)` }}
             aria-hidden
           />
@@ -265,11 +252,11 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
             e.stopPropagation();
             toggleDone();
           }}
-          className={cx('ml-3 flex w-9 shrink-0 items-start justify-center self-stretch pt-3', 'focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent')}
+          className={cx('ml-3 flex w-9 shrink-0 items-start justify-center self-stretch pt-3 m:w-8 m:pt-2.5', 'focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent')}
         >
           <span
             className={cx(
-              'flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors',
+              'flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors m:h-5 m:w-5',
               done || checking ? 'bg-st-done' : 'border-[1.5px] border-label3',
               checking && 'animate-[check-glow_.6s_ease-out]'
             )}
@@ -280,7 +267,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
 
         {/* Baris sempit (iPhone, panel kecil): status di kanan atas, due dan PIC sebagai chip di bawah judul.
             Baris >=600px: kolom tetap judul | due | PIC | status. PIC di tengah kolomnya supaya jarak ke due dan ke status seimbang. */}
-        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 [display:flow-root] @[600px]:grid @[600px]:grid-cols-[minmax(0,1fr)_96px_minmax(0,104px)_92px] @[600px]:items-start @[600px]:gap-x-3 @[600px]:pr-3">
+        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-3 pr-3 m:py-2.5 [display:flow-root] @[600px]:grid @[600px]:grid-cols-[minmax(0,1fr)_96px_minmax(0,104px)_92px] @[600px]:items-start @[600px]:gap-x-3 @[600px]:pr-3">
           {!done && !pending && <div className="float-right mb-1 ml-3 @[600px]:hidden">{statusBtn}</div>}
           <div className="min-w-0">
             <h3
@@ -289,19 +276,34 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
                 if (e.key === 'Enter' && !pending) onOpen(t.id);
               }}
               className={cx(
-                't-headline focus-visible:underline focus-visible:outline-none lg:text-[15px]',
+                't-headline focus-visible:underline focus-visible:outline-none lg:text-[15px] m:text-[15px] m:leading-5',
                 done || checking ? 'text-label2 line-through decoration-label3' : 'text-label'
               )}
             >
               {t.title}
               {high && <Flag size={13} strokeWidth={2.5} fill="currentColor" className="ml-1.5 inline-block -translate-y-px text-ios-red-text" aria-label="Prioritas High" />}
             </h3>
-            {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
-            {(dueChip || picChip || progChip) && (
-              <div className="mt-2 flex flex-wrap gap-1.5 @[600px]:hidden">
-                {dueChip}
-                {picChip}
-                {progChip}
+            {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2 m:mt-0.5 m:line-clamp-1 m:text-[13px] m:leading-[18px]">{snippet}</p>}
+            {(showDue || t.pic || prog) && (
+              <div className="t-foot mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-label2 @[600px]:hidden">
+                {showDue && (
+                  <span className={cx('inline-flex items-center gap-1 tabular-nums', overdue && 'font-medium text-ios-red-text')}>
+                    <CalendarDays size={13} strokeWidth={2.2} aria-hidden />
+                    {dueLabel}
+                  </span>
+                )}
+                {t.pic && (
+                  <span className="inline-flex min-w-0 items-center gap-1">
+                    <UserRound size={13} strokeWidth={2.2} aria-hidden />
+                    <span className="max-w-40 truncate">{t.pic}</span>
+                  </span>
+                )}
+                {prog && (
+                  <span className={cx('inline-flex items-center gap-1 tabular-nums', progDone && 'text-ios-green-text')} aria-label={`Checklist ${prog.done} dari ${prog.total}`}>
+                    <ListChecks size={13} strokeWidth={2.2} aria-hidden />
+                    {prog.done}/{prog.total}
+                  </span>
+                )}
               </div>
             )}
             {/* Kolom lebar: progres checklist di bawah judul/deskripsi */}
