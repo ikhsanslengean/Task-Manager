@@ -137,7 +137,7 @@ export function DescriptionEditor({
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
-        className={cx(inputCls, 'block resize-none overflow-hidden py-[11px]')}
+        className={cx(inputCls, 'block resize-none overflow-hidden py-[11px] text-[14px] leading-5 lg:text-[14px] lg:leading-5')}
       />
       <div className="flex gap-1.5 pb-2.5" aria-label="Sisipkan format">
         {MARKERS.map((m) => (
