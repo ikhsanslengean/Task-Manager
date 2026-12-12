@@ -148,7 +148,7 @@ export function DescriptionEditor({
             key={m.label}
             type="button"
             onClick={() => applyMarker(m.prefix)}
-            className="t-foot rounded-full bg-fill px-2.5 py-1 font-medium text-label2 transition hover:text-label active:opacity-60"
+            className="t-foot relative rounded-full bg-fill px-2.5 py-1 font-medium text-label2 transition hover:text-label active:opacity-60 after:absolute after:-inset-y-2 after:inset-x-0"
           >
             {m.label}
           </button>

@@ -48,7 +48,7 @@ export function Board({ tasks, workspace, onOpen }: { tasks: Task[]; workspace: 
 
   return (
     <DndContext sensors={sensors} onDragStart={(e) => setActiveId(String(e.active.id))} onDragCancel={() => setActiveId(null)} onDragEnd={onDragEnd}>
-      <p className="t-foot mb-3 text-label2">Seret kartu ke kolom lain untuk mengubah status. Di iPhone, tahan kartu sebentar lalu seret.</p>
+      <p className="t-foot mb-3 text-label2">Seret kartu ke kolom lain untuk mengubah status. Di HP, tahan kartu sebentar lalu seret.</p>
       <div
         ref={scroller}
         onScroll={onScroll}

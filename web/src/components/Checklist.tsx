@@ -68,7 +68,7 @@ export function ChecklistEditor({
               aria-label={it.done ? `Batal centang: ${it.text || 'item'}` : `Centang: ${it.text || 'item'}`}
               onClick={() => onToggle(update(i, { done: !it.done }))}
               className={cx(
-                'flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                'relative flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] after:absolute after:-inset-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
                 it.done ? 'border-ios-green bg-ios-green text-white' : 'border-label3 hover:border-label2'
               )}
             >
@@ -101,7 +101,7 @@ export function ChecklistEditor({
               type="button"
               aria-label={`Hapus item: ${it.text || 'kosong'}`}
               onClick={() => remove(i)}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-label3 transition hover:bg-fill hover:text-label2 focus-visible:opacity-100 lg:opacity-0 lg:group-hover/item:opacity-100"
+              className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-label3 after:absolute after:-inset-2 transition hover:bg-fill hover:text-label2 focus-visible:opacity-100 lg:opacity-0 lg:group-hover/item:opacity-100"
             >
               <X size={14} strokeWidth={2.4} />
             </button>

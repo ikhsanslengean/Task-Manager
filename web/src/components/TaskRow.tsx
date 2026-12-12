@@ -121,7 +121,7 @@ export function TaskRow({ t, onOpen, hideDue = false, selected = false }: { t: T
     <Menu
       label={`Status: ${t.status}. Ganti status`}
       items={statusItems}
-      className="relative inline-flex h-[24px] items-center gap-1 rounded-full pr-1.5 pl-2 text-[12px] leading-none font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent"
+      className="relative inline-flex h-[24px] items-center gap-1 rounded-full pr-1.5 pl-2 text-[12px] after:absolute after:-inset-x-1 after:-inset-y-3 leading-none font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-accent"
     >
       <span
         className="pointer-events-none absolute inset-0 rounded-full"

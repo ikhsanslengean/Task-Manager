@@ -386,9 +386,35 @@ export function SearchField({ value, onChange, placeholder = 'Cari' }: { value: 
   );
 }
 
-/* ================================================================ lapisan (Escape menutup yang paling atas) */
+/* ================================================================ lapisan (Escape / tombol Back menutup yang paling atas) */
 
-const layers: { close: () => void }[] = [];
+type Layer = { close: () => void };
+const layers: Layer[] = [];
+// HP (layar sentuh): selama ada lapisan terbuka, riwayat punya satu entri tambahan,
+// jadi tombol Back Android menutup sheet/menu paling atas, bukan pindah halaman.
+// Disinkronkan sesudah render (setTimeout) supaya buka-tutup beruntun tidak mengacaukan riwayat.
+const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+let hasEntry = false;
+let skipPop = 0;
+let syncTimer = 0;
+function syncHistory() {
+  syncTimer = 0;
+  const want = layers.length > 0;
+  if (want && !hasEntry) {
+    history.pushState({ layer: true }, '');
+    hasEntry = true;
+  } else if (!want && hasEntry) {
+    hasEntry = false;
+    // Kalau halaman sudah pindah (entri teratas bukan milik lapisan), jangan mundur.
+    if (history.state?.layer) {
+      skipPop++;
+      history.back();
+    }
+  }
+}
+const scheduleSync = () => {
+  if (touch && !syncTimer) syncTimer = window.setTimeout(syncHistory, 0);
+};
 if (typeof window !== 'undefined') {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && layers.length) {
@@ -396,7 +422,19 @@ if (typeof window !== 'undefined') {
       layers[layers.length - 1].close();
     }
   });
+  window.addEventListener('popstate', () => {
+    if (skipPop) {
+      skipPop--;
+      return;
+    }
+    if (hasEntry && !history.state?.layer) {
+      hasEntry = false;
+      layers[layers.length - 1]?.close();
+      scheduleSync();
+    }
+  });
 }
+
 
 /** true kalau media query cocok; ikut berubah saat jendela diubah ukurannya. */
 export function useMedia(query: string) {
@@ -418,11 +456,13 @@ export function useLayer(onClose: () => void, enabled = true) {
   });
   useEffect(() => {
     if (!enabled) return;
-    const entry = { close: () => ref.current() };
+    const entry: Layer = { close: () => ref.current() };
     layers.push(entry);
+    scheduleSync();
     document.documentElement.style.overflow = 'hidden';
     return () => {
       layers.splice(layers.indexOf(entry), 1);
+      scheduleSync();
       if (!layers.length) document.documentElement.style.overflow = '';
     };
   }, [enabled]);

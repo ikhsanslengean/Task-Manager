@@ -48,7 +48,7 @@ export function TaskFields({
                     setFocusNew(true);
                     setDesc(body, [{ done: false, text: '' }]);
                   }}
-                  className="t-foot inline-flex items-center gap-1 rounded-full bg-fill px-2.5 py-1 font-medium text-label2 transition hover:text-label active:opacity-60"
+                  className="t-foot relative inline-flex items-center gap-1 rounded-full bg-fill after:absolute after:-inset-y-2 after:inset-x-0 px-2.5 py-1 font-medium text-label2 transition hover:text-label active:opacity-60"
                 >
                   <ListChecks size={13} strokeWidth={2.2} aria-hidden /> Checklist
                 </button>
