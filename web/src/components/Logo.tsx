@@ -28,7 +28,7 @@ export function Logo({ size = 44, className }: { size?: number; className?: stri
       <path d="M13 16.2l2 2 3.8-4" fill="none" stroke={`url(#${g})`} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       <rect x="26" y="10" width="12" height="12" rx="3.5" fill="#fff" opacity=".55" />
       <rect x="10" y="26" width="12" height="12" rx="3.5" fill="#fff" opacity=".55" />
-      <path d="M32 26c.5 3.6 2.4 5.5 6 6-3.6.5-5.5 2.4-6 6-.5-3.6-2.4-5.5-6-6 3.6-.5 5.5-2.4 6-6z" fill="#fff" />
+      <path d="M32 26c.5 3.6 2.4 5.5 6 6-3.6.5-5.5 2.4-6 6-.5-3.6-2.4-5.5-6-6 3.6-.5 5.5-2.4 6-6z" fill="#fff" className="logo-spark" />
     </svg>
   );
 }

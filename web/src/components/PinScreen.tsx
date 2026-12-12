@@ -57,7 +57,7 @@ export function PinScreen({ onOk }: { onOk: () => void }) {
         <span />
       </div>
       <Logo size={68} />
-      <h1 className="mt-4 font-display text-[26px] font-extrabold tracking-[-0.02em]">Task Manager</h1>
+      <h1 className="mt-4 font-display text-[26px] font-extrabold tracking-[-0.02em]">Task <span className="brand-grad">Manager</span></h1>
       <p className="t-sub mt-1 text-label2">{DEMO_MODE ? 'Mode demo: masukkan PIN apa saja' : 'Masukkan PIN'}</p>
 
       <div role="status" aria-label={`${pin.length} digit dimasukkan`} className={cx('mt-7 flex h-4 items-center gap-4', shake && 'animate-[shake_.45s]')}>

@@ -124,7 +124,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
         <div className="flex items-center gap-3 px-4 pt-6 pb-5">
           <Logo size={44} />
           <div className="min-w-0">
-            <p className="font-display text-[20px] leading-6 font-extrabold tracking-[-0.02em] whitespace-nowrap text-label">Task Manager</p>
+            <p className="font-display text-[20px] leading-6 font-extrabold tracking-[-0.02em] whitespace-nowrap text-label">Task <span className="brand-grad">Manager</span></p>
             <p className="t-caption mt-0.5 flex items-center gap-1.5 text-label2">
               {wsLabel(ws)} · dibantu AI
               {DEMO_MODE && <span className="t-caption2 rounded-[5px] bg-ios-orange/20 px-1.5 py-px font-semibold text-ios-orange-text">DEMO</span>}
