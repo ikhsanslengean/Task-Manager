@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Delete } from 'lucide-react';
 import { api, AuthError, DEMO_MODE, pinStore } from '../api';
+import { Logo } from './Logo';
 import { Button, cx } from './ui';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -55,8 +56,8 @@ export function PinScreen({ onOk }: { onOk: () => void }) {
       <div className="aurora" aria-hidden="true">
         <span />
       </div>
-      <img src="/favicon.svg" alt="" className="relative h-16 w-16 rounded-[15px] shadow-[0_8px_30px_rgba(79,107,255,.45)]" />
-      <h1 className="t-title2 mt-4">Task Manager</h1>
+      <Logo size={68} />
+      <h1 className="mt-4 font-display text-[26px] font-extrabold tracking-[-0.02em]">Task Manager</h1>
       <p className="t-sub mt-1 text-label2">{DEMO_MODE ? 'Mode demo: masukkan PIN apa saja' : 'Masukkan PIN'}</p>
 
       <div role="status" aria-label={`${pin.length} digit dimasukkan`} className={cx('mt-7 flex h-4 items-center gap-4', shake && 'animate-[shake_.45s]')}>

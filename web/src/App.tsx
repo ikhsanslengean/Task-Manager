@@ -12,6 +12,7 @@ import { NotesView } from './components/NotesView';
 import { TaskSheet } from './components/TaskSheet';
 import { HeaderSummary } from './components/HeaderSummary';
 import { TasksInsight } from './components/TasksInsight';
+import { Logo } from './components/Logo';
 import { Button, Menu, Segmented, Spinner, cx, useMedia, useScrolled } from './components/ui';
 
 type View = 'home' | 'tasks' | 'board' | 'notes';
@@ -120,10 +121,15 @@ function Main({ onLogout }: { onLogout: () => void }) {
       </div>
       {/* ------------------------------------------------ sidebar (iPad / desktop) */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col glass bg-[var(--sidebar)] lg:flex">
-        <div className="flex items-center gap-2.5 px-4 pt-5 pb-4">
-          <img src="/favicon.svg" alt="" className="h-8 w-8 rounded-[8px]" />
-          <span className="t-headline font-display text-[17px] font-bold tracking-[-0.01em]">Task Manager</span>
-          {DEMO_MODE && <span className="t-caption2 ml-auto rounded-[5px] bg-ios-orange/20 px-1.5 py-0.5 font-semibold text-ios-orange-text">DEMO</span>}
+        <div className="flex items-center gap-3 px-4 pt-6 pb-5">
+          <Logo size={44} />
+          <div className="min-w-0">
+            <p className="font-display text-[20px] leading-6 font-extrabold tracking-[-0.02em] whitespace-nowrap text-label">Task Manager</p>
+            <p className="t-caption mt-0.5 flex items-center gap-1.5 text-label2">
+              {wsLabel(ws)} · dibantu AI
+              {DEMO_MODE && <span className="t-caption2 rounded-[5px] bg-ios-orange/20 px-1.5 py-px font-semibold text-ios-orange-text">DEMO</span>}
+            </p>
+          </div>
         </div>
         <div className="px-3">
           <Segmented tone="accent" label="Workspace" value={ws} options={WS_OPTIONS} onChange={(w) => go(view, w)} render={wsLabel} />
