@@ -118,7 +118,7 @@ export function TasksView({
       {titleSlot ? createPortal(searchBar, titleSlot) : searchBar}
 
       <Segmented
-        className={titleSlot ? undefined : 'mt-2'}
+        className={titleSlot ? undefined : 'mt-1.5'}
         label="Status"
         tone="tint"
         value={view}
@@ -168,7 +168,7 @@ export function TasksView({
         </div>
       )}
 
-      <div className="mt-6">
+      <div className="mt-6 max-lg:mt-4">
         {groups.length === 0 ? (
           <Group>
             <Empty icon={<ListTodo size={40} strokeWidth={1.5} />} title="Tidak ada task">

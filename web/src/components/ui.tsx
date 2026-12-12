@@ -249,7 +249,7 @@ export function Segmented<T extends string>({
               aria-checked={on}
               onClick={() => onChange(o)}
               className={cx(
-                't-foot relative min-w-0 flex-1 truncate rounded-[9px] px-1 py-[7px] max-lg:py-[5px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+                't-foot relative min-w-0 flex-1 truncate rounded-[9px] px-1 py-[7px] max-lg:py-1 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
                 on ? 'font-semibold text-white' : 'font-medium text-label2 hover:text-label'
               )}
             >
@@ -348,7 +348,7 @@ function TintSegmented<T extends string>({
             onClick={() => onChange(o)}
             style={on ? { color: text } : undefined}
             className={cx(
-              't-foot relative flex-auto rounded-[9px] px-1.5 py-[7px] max-lg:py-[5px] max-lg:text-[12px] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+              't-foot relative flex-auto rounded-[9px] px-1.5 py-[7px] max-lg:py-1 max-lg:text-[12px] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
               on ? 'font-semibold' : 'font-medium text-label2 hover:text-label'
             )}
           >

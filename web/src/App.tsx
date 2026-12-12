@@ -205,7 +205,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
           <div className="min-w-0">
           {/* Large title */}
           {/* iPhone/iPad: judul besar naik ke baris navigasi (baris akun lama dihapus) */}
-          <div className="-mt-9 pb-5 lg:mt-0 lg:pt-7">
+          <div className="-mt-9 pb-5 max-lg:pb-2.5 lg:mt-0 lg:pt-7">
             {view === 'home' && <p className="t-sub font-semibold text-label2">{fmtDateLong(todayStr())}</p>}
             <div className="flex items-center gap-2 lg:gap-6">
               <h1 className="t-large text-grad min-w-0 flex-1 truncate pb-0.5 lg:flex-none">{bigTitle}</h1>
