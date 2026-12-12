@@ -4,7 +4,7 @@ import { STATUSES, type Task, type Workspace } from '../api';
 import { addDays, byUrgency, dayOf, isActive, todayStr } from '../lib';
 import { TaskRow } from './TaskRow';
 import type { Preset } from './TasksView';
-import { Empty, Group, Row, STATUS_TONE, STATUS_VAR, cx } from './ui';
+import { Empty, Group, GroupHeader, Row, STATUS_TONE, STATUS_VAR, cx } from './ui';
 
 export function HomeView({
   tasks,
@@ -25,7 +25,11 @@ export function HomeView({
   const scheduled = active.filter((t) => t.due >= today && t.due <= addDays(today, 7));
   const done7 = scoped.filter((t) => t.status === 'Done' && dayOf(t.done_at) > addDays(today, -7));
   const high = active.filter((t) => t.priority === 'High' && !(t.due && t.due <= today));
-  const focus = [...overdue, ...dueToday].sort(byUrgency).concat(high.sort(byUrgency));
+  const focusGroups = [
+    { key: 'overdue', label: 'Telat', tasks: overdue.sort(byUrgency), danger: true },
+    { key: 'today', label: 'Hari ini', tasks: dueToday.sort(byUrgency), danger: false },
+    { key: 'high', label: 'Prioritas High', tasks: high.sort(byUrgency), danger: false },
+  ].filter((g) => g.tasks.length);
 
   const byStatus = STATUSES.map((s) => ({ s, n: scoped.filter((t) => t.status === s).length }));
   const total = scoped.length || 1;
@@ -50,15 +54,22 @@ export function HomeView({
       {/* xl: Fokus | (Menunggu + Status). 2xl: tiga kolom berdampingan. */}
       <div className="mt-7 grid grid-cols-1 items-start gap-x-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0">
-          <Group big header="Fokus hari ini" footer={focus.length > 0 ? [overdue.length && `${overdue.length} telat`, dueToday.length && `${dueToday.length} hari ini`, high.length && `${high.length} High`].filter(Boolean).join(' · ') : undefined}>
-            {focus.length ? (
-              focus.map((t) => <TaskRow key={t.id} t={t} onOpen={onOpen} />)
-            ) : (
+          {/* Fokus hari ini memakai format grup yang sama dengan halaman Tasks */}
+          {focusGroups.length ? (
+            focusGroups.map((g) => (
+              <Group key={g.key} header={<GroupHeader label={g.label} count={`${g.tasks.length} task`} danger={g.danger} />}>
+                {g.tasks.map((t) => (
+                  <TaskRow key={t.id} t={t} onOpen={onOpen} hideDue={g.key === 'today'} />
+                ))}
+              </Group>
+            ))
+          ) : (
+            <Group header={<GroupHeader label="Fokus hari ini" count="0 task" />}>
               <Empty icon={<Sparkles size={36} strokeWidth={1.5} />} title="Tidak ada yang mendesak">
                 Tidak ada yang telat, jatuh tempo hari ini, atau berprioritas High.
               </Empty>
-            )}
-          </Group>
+            </Group>
+          )}
         </div>
 
         <div className="mt-7 min-w-0 xl:mt-0 2xl:contents">
