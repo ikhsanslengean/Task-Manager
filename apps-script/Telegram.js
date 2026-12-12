@@ -27,6 +27,13 @@ function tg_(method, payload) {
   return out;
 }
 
+/** Tampilkan "mengetik..." di Telegram (hilang sendiri setelah ±5 detik atau saat balasan terkirim). */
+function typing_(chatId) {
+  try {
+    tg_('sendChatAction', { chat_id: chatId || prop_('CHAT_ID', true), action: 'typing' });
+  } catch (e) {}
+}
+
 function sendMessage_(text, keyboard, chatId) {
   var payload = {
     chat_id: chatId || prop_('CHAT_ID', true),

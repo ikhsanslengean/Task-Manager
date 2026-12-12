@@ -300,6 +300,9 @@ cb(sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data); // Simpan
 assert.match(sent.at(-1).text, /Tersimpan/);
 assert.ok(sheets.Work.data.some((r) => r[1] === 'Follow up data drop BNA123' && r[3] === 'Transport' && r[4] === 'High' && r[5] === 'Waiting'));
 
+// --- Status mengetik dikirim sebelum balasan
+assert.ok(sent.some((s) => s.method === 'sendChatAction' && s.action === 'typing'));
+
 // --- Kiriman ganda & secret salah diabaikan
 const before = sent.length;
 G('doPost')({ parameter: { secret: 'sec' }, postData: { contents: JSON.stringify({ update_id: 1, message: { chat: { id: 111 }, text: '/help' } }) } });

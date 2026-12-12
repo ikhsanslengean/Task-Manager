@@ -228,6 +228,7 @@ function handleAnswer_(aw, text) {
   var field = aw.field;
   var wsBefore = d.workspace;
   if (!applyLocalAnswer_(d, field, text)) {
+    typing_(chatId);
     try {
       mergeFields_(d, aiMergeAnswer_(d, field, text), field, text);
     } catch (err) {

@@ -35,6 +35,7 @@ function handleUpdate_(update) {
     return;
   }
   diag_('chat', 'memproses: ' + msg.text.slice(0, 40));
+  typing_(msg.chat.id);
   handleText_(msg.text.trim(), msg);
 }
 
@@ -64,6 +65,7 @@ function handleText_(text, msg) {
 
   var draft;
   try {
+    typing_(chatId); // AI bisa makan beberapa detik; perpanjang status mengetik
     draft = aiParseTask_(text);
   } catch (err) {
     if (err.isQuota) {
