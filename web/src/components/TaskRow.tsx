@@ -128,15 +128,8 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
       <ChevronDown size={12} strokeWidth={2.5} className="relative text-label2" aria-hidden />
     </Menu>
   );
-  const moreBtn = (
-    <Menu
-      label={`Lainnya: ${t.title}`}
-      items={items}
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-fill text-label2 transition hover:text-label focus-visible:outline-2 focus-visible:outline-accent"
-    >
-      <Ellipsis size={16} strokeWidth={2.5} />
-    </Menu>
-  );
+  const chips = [!done && !pending ? statusBtn : null, dueChip, prioChip, picChip].filter(Boolean);
+  const hasChips = chips.length > 0;
 
   /* ---------------------------------------------------------------- gesture sentuh */
   function onPointerDown(e: React.PointerEvent) {
@@ -268,7 +261,7 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
             e.stopPropagation();
             toggleDone();
           }}
-          className="ml-3 flex h-11 w-9 shrink-0 items-start justify-center pt-3 focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent"
+          className={cx('ml-3 flex w-9 shrink-0 items-start justify-center self-stretch md:pt-3', hasChips ? 'pt-[44px]' : 'pt-3', 'focus-visible:outline-none [&:focus-visible>span]:ring-2 [&:focus-visible>span]:ring-accent')}
         >
           <span
             className={cx(
@@ -281,38 +274,16 @@ export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: 
           </span>
         </button>
 
-        <div className="row-sep ml-1 flex min-w-0 flex-1 gap-3 border-b-[0.5px] border-sep py-3 pr-3">
+        {/* iPhone: chip di baris atas rata kanan, judul dan isi di bawahnya.
+            Tablet/desktop: judul dan isi di kiri, chip di kanan atas. */}
+        <div className="row-sep ml-1 flex min-w-0 flex-1 flex-col-reverse gap-2 border-b-[0.5px] border-sep py-3 pr-3 md:flex-row md:items-start md:gap-4">
           <div className="min-w-0 flex-1">
-            <div className="flex items-start gap-2">
-              <button type="button" className="block min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:underline" tabIndex={0}>
-                <span className={cx('t-body block leading-snug font-semibold lg:text-[15px]', done || checking ? 'text-label2 line-through decoration-label3' : 'text-label')}>{t.title}</span>
-              </button>
-              {/* iPhone: tombol Lainnya di ujung kanan baris judul */}
-              {!pending && <div className="-mt-0.5 md:hidden">{moreBtn}</div>}
-            </div>
+            <button type="button" className="block w-full text-left focus-visible:outline-none focus-visible:underline" tabIndex={0}>
+              <span className={cx('t-body block leading-snug font-semibold lg:text-[15px]', done || checking ? 'text-label2 line-through decoration-label3' : 'text-label')}>{t.title}</span>
+            </button>
             {snippet && !done && <p className="t-sub lg:t-foot mt-1 line-clamp-2 text-label2">{snippet}</p>}
-            {/* iPhone: semua info sebagai chip; status bisa diketuk */}
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 md:hidden">
-              {!done && !pending && statusBtn}
-              {dueChip}
-              {prioChip}
-              {picChip}
-            </div>
-            {/* Tablet/desktop: chip prioritas saja; info lain di kolom kanan */}
-            {prioChip && <div className="mt-2 hidden flex-wrap gap-1.5 md:flex">{prioChip}</div>}
           </div>
-          <div className="hidden shrink-0 flex-col items-end justify-between gap-2 md:flex">
-            <div className="flex flex-col items-end gap-1">
-              {dueChip}
-              {picChip}
-            </div>
-            {!pending && (
-              <div className="flex items-center gap-1.5 transition-opacity lg:opacity-60 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
-                {!done && statusBtn}
-                {moreBtn}
-              </div>
-            )}
-          </div>
+          {hasChips && <div className="flex flex-wrap items-center justify-end gap-1.5 md:max-w-[55%] md:shrink-0">{chips}</div>}
         </div>
       </div>
 
