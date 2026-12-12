@@ -56,8 +56,20 @@ function setWebhook() {
   });
 }
 
+/** Status webhook tanpa menampilkan secret, aman untuk disalin ke orang lain. */
 function webhookInfo() {
-  Logger.log(JSON.stringify(tg_('getWebhookInfo', {})));
+  var r = (tg_('getWebhookInfo', {}) || {}).result || {};
+  var expected = prop_('WEBAPP_URL') + '?secret=' + encodeURIComponent(prop_('WEBHOOK_SECRET'));
+  var last = r.last_error_date ? new Date(r.last_error_date * 1000).toISOString() : '-';
+  Logger.log(
+    [
+      'webhook terpasang : ' + (r.url ? 'ya' : 'TIDAK'),
+      'URL cocok         : ' + (r.url === expected ? 'ya' : 'TIDAK (jalankan setWebhook lagi)'),
+      'antrian pesan     : ' + (r.pending_update_count || 0),
+      'error terakhir    : ' + (r.last_error_message || '-') + ' (' + last + ')',
+      'CHAT_ID terisi    : ' + (prop_('CHAT_ID') ? 'ya' : 'TIDAK'),
+    ].join('\n')
+  );
 }
 
 /** Tes cepat dari editor: kirim pesan ke CHAT_ID. */
