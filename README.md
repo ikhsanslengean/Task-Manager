@@ -6,6 +6,7 @@ Task manager pribadi: Google Sheets sebagai database, Apps Script sebagai API da
 apps-script/     API web, bot Telegram, AI, reminder, backup   (deploy: GitHub Actions + clasp)
   test/          uji lokal dengan tiruan layanan Google        (node apps-script/test/harness.mjs)
 web/             React + Vite + Tailwind + TanStack Query      (deploy: Vercel)
+telegram-proxy/  Cloudflare Worker perantara webhook Telegram (deploy: wrangler)
 .github/         CI dan deploy otomatis
 ```
 
@@ -64,6 +65,7 @@ Sebelum menulis atau menghapus, API selalu mengecek bahwa `id` di baris itu masi
    | `API_PIN` | PIN untuk web |
    | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | dari Cloudflare |
    | `WEBAPP_URL` | URL deployment `…/exec` (langkah 8) |
+   | `WEBHOOK_PROXY_URL` | URL Cloudflare Worker dari `telegram-proxy/` (langkah 10) |
    | `SPREADSHEET_ID` | ID spreadsheet. DEV: Salinan To Do List. Produksi: To Do List |
    | `NOTES_FOLDER_ID` | opsional, folder gambar Notes. Kalau kosong, dideteksi dari gambar yang sudah ada |
    | `BACKUP_FOLDER_ID` | opsional, folder Drive untuk backup mingguan |
@@ -81,7 +83,11 @@ Sebelum menulis atau menghapus, API selalu mengecek bahwa `id` di baris itu masi
 
 ### Fase 2–3: bot dan reminder
 
-10. Isi `WEBAPP_URL`, lalu jalankan `setWebhook`. Kirim `/start` ke bot. Kalau `CHAT_ID` belum diisi atau salah, bot membalas dengan chat id kamu: isi itu ke Script Properties.
+10. Pasang perantara webhook di Cloudflare (Apps Script menjawab Telegram dengan redirect 302; tanpa perantara Telegram mengirim ulang pesan dan pesan baru tertahan):
+    ```bash
+    cd telegram-proxy && npx -y wrangler@4 login && npx -y wrangler@4 deploy
+    ```
+    Isi `WEBHOOK_PROXY_URL` dengan URL `…workers.dev` hasil deploy. Isi juga `WEBAPP_URL`, lalu jalankan `setWebhook`. Kirim `/start` ke bot. Kalau `CHAT_ID` belum diisi atau salah, bot membalas dengan chat id kamu: isi itu ke Script Properties.
 11. Jalankan `testTelegram` dan `testAi` untuk memastikan keduanya tersambung.
 12. Jalankan `setupTriggers` sekali (briefing 07.30, cek per jam, follow-up 10.00, rekap 16.30, backup Minggu 22.00).
 
