@@ -31,11 +31,22 @@ function setupTriggers() {
 }
 
 /**
+ * URL yang didaftarkan ke Telegram. Kalau WEBHOOK_PROXY_URL diisi (Cloudflare Worker di folder
+ * telegram-proxy/), Telegram memanggil Worker itu, lalu Worker meneruskan ke web app ini.
+ * Tanpa perantara, Telegram menganggap redirect 302 dari Apps Script sebagai gagal dan mengirim ulang.
+ */
+function webhookUrl_() {
+  var proxy = prop_('WEBHOOK_PROXY_URL');
+  var base = proxy ? proxy.replace(/\/+$/, '') + '/' : prop_('WEBAPP_URL', true);
+  return base + '?secret=' + encodeURIComponent(prop_('WEBHOOK_SECRET', true));
+}
+
+/**
  * Daftarkan webhook Telegram ke URL web app.
  * Isi Script Property WEBAPP_URL dengan URL deployment (…/exec) dulu.
  */
 function setWebhook() {
-  var url = prop_('WEBAPP_URL', true) + '?secret=' + encodeURIComponent(prop_('WEBHOOK_SECRET', true));
+  var url = webhookUrl_();
   var res = tg_('setWebhook', {
     url: url,
     allowed_updates: ['message', 'edited_message', 'callback_query'],
@@ -63,11 +74,12 @@ function diagGet_(key) {
 
 function webhookInfo() {
   var r = (tg_('getWebhookInfo', {}) || {}).result || {};
-  var expected = prop_('WEBAPP_URL') + '?secret=' + encodeURIComponent(prop_('WEBHOOK_SECRET'));
+  var expected = webhookUrl_();
   var last = r.last_error_date ? new Date(r.last_error_date * 1000).toISOString() : '-';
   Logger.log(
     [
       'webhook terpasang : ' + (r.url ? 'ya' : 'TIDAK'),
+      'lewat perantara   : ' + (prop_('WEBHOOK_PROXY_URL') ? 'ya (Cloudflare Worker)' : 'tidak'),
       'URL cocok         : ' + (r.url === expected ? 'ya' : 'TIDAK (jalankan setWebhook lagi)'),
       'antrian pesan     : ' + (r.pending_update_count || 0),
       'error terakhir    : ' + (r.last_error_message || '-') + ' (' + last + ')',

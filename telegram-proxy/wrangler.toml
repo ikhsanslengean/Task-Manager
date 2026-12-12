@@ -1,0 +1,7 @@
+name = "task-manager-telegram"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# URL web app Apps Script (…/exec). Bukan rahasia: secret webhook dibawa oleh Telegram di query.
+GAS_URL = "https://script.google.com/macros/s/AKfycbx2lqDUupalo-8BNY3xvznMZ7k0SODmWy3VBIXxfgw3erdgZH98koQ1uCF21nDPa0kS/exec"
