@@ -8,3 +8,4 @@ dist/
 apps-script/.clasp.json
 *.tsbuildinfo
 .claude/
+.wrangler/
