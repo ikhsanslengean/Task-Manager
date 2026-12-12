@@ -1,9 +1,9 @@
-import { useCallback, useRef, useState } from 'react';
-import { CalendarDays, Check, Ellipsis, Trash2, Undo2 } from 'lucide-react';
+import { Fragment, useCallback, useRef, useState, type ReactNode } from 'react';
+import { CalendarDays, Check, Ellipsis, Flag, Trash2, Undo2 } from 'lucide-react';
 import { PRIORITIES, STATUSES, type Task } from '../api';
 import { useDeleteTask, useSetStatus, useUpdateTask } from '../hooks';
 import { addDays, firstLine, todayStr } from '../lib';
-import { DueText, MenuPopover, PriorityMark, STATUS_VAR, StatusLabel, cx, useConfirm, type MenuItem } from './ui';
+import { DueText, MenuPopover, STATUS_TONE, STATUS_VAR, cx, useConfirm, type MenuItem } from './ui';
 
 const ACTION_W = 78;
 /** Hanya satu baris yang terbuka (swipe) dalam satu waktu, seperti iOS. */
@@ -16,7 +16,26 @@ type Anchor = { x: number; y: number } | DOMRect;
  * iPhone: geser kanan = Selesai, geser kiri = Status / Hapus, tekan lama = menu.
  * Desktop: klik kanan = menu.
  */
-export function TaskRow({ t, onOpen }: { t: Task; onOpen: (id: string) => void }) {
+/** Baris info dengan pemisah "·" yang seragam. */
+function Meta({ items, className }: { items: ReactNode[]; className?: string }) {
+  const list = items.filter(Boolean);
+  if (!list.length) return null;
+  return (
+    <div className={cx('t-foot mt-0.5 flex flex-wrap items-center gap-x-1.5 text-label2', className)}>
+      {list.map((it, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span className="text-label3" aria-hidden>·</span>}
+          {it}
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * hideDue: sembunyikan tanggal kalau sudah tersirat dari nama grup (mis. grup "Hari ini").
+ */
+export function TaskRow({ t, onOpen, hideDue = false }: { t: Task; onOpen: (id: string) => void; hideDue?: boolean }) {
   const setStatus = useSetStatus();
   const update = useUpdateTask();
   const del = useDeleteTask();
@@ -36,6 +55,17 @@ export function TaskRow({ t, onOpen }: { t: Task; onOpen: (id: string) => void }
   const done = t.status === 'Done';
   const pending = t.id.startsWith('tmp-');
   const snippet = firstLine(t.description);
+  const dueEl = t.due && !(hideDue && !done && t.due >= todayStr()) ? <DueText t={t} /> : null;
+  const statusEl = t.status === 'Progress' || t.status === 'Waiting' ? <span className={STATUS_TONE[t.status].text}>{t.status}</span> : null;
+  const prioEl =
+    t.priority === 'High' && !done ? (
+      <span className="inline-flex items-center gap-1 font-medium text-ios-red-text">
+        <Flag size={11} strokeWidth={2.5} fill="currentColor" aria-hidden /> High
+      </span>
+    ) : t.priority === 'Low' ? (
+      <span>Low</span>
+    ) : null;
+  const picEl = t.pic ? <span className="max-w-48 truncate">{t.pic}</span> : null;
 
   const close = useCallback(() => setDx(0), [setDx]);
   function settle(v: number) {
@@ -194,8 +224,8 @@ export function TaskRow({ t, onOpen }: { t: Task; onOpen: (id: string) => void }
       >
         {!done && (
           <span
-            className="absolute top-2.5 bottom-2.5 left-0 w-[3px] rounded-r-full"
-            style={{ background: STATUS_VAR[t.status], boxShadow: `0 0 8px ${STATUS_VAR[t.status]}` }}
+            className="absolute top-3 bottom-3 left-[5px] w-[3px] rounded-full"
+            style={{ background: STATUS_VAR[t.status], boxShadow: `0 0 6px color-mix(in srgb, ${STATUS_VAR[t.status]} 60%, transparent)` }}
             aria-hidden
           />
         )}
@@ -211,29 +241,31 @@ export function TaskRow({ t, onOpen }: { t: Task; onOpen: (id: string) => void }
           <span
             className={cx(
               'flex h-[22px] w-[22px] items-center justify-center rounded-full transition-colors',
-              done || checking ? 'bg-st-done' : 'border-[1.5px]',
+              done || checking ? 'bg-st-done' : 'border-[1.5px] border-label3',
               checking && 'animate-[check-glow_.6s_ease-out]'
             )}
-            style={done || checking ? undefined : { borderColor: `color-mix(in srgb, ${STATUS_VAR[t.status]} 65%, transparent)` }}
           >
             {(done || checking) && <Check size={13} strokeWidth={3.5} className="text-white animate-[check-pop_.3s_ease-out]" />}
           </span>
         </button>
 
-        <div className="row-sep ml-1 min-w-0 flex-1 border-b-[0.5px] border-sep py-[11px] pr-4">
-          <button type="button" className="block w-full text-left focus-visible:outline-none focus-visible:underline" tabIndex={0}>
-            <span className={cx('t-body lg:t-sub block', done || checking ? 'text-label2' : 'text-label')}>
-              <PriorityMark p={t.priority} />
-              {t.title}
-            </span>
-          </button>
-          {snippet && !done && <p className="t-sub lg:t-foot mt-0.5 truncate text-label2">{snippet}</p>}
-          <div className="t-foot mt-0.5 flex flex-wrap items-center gap-x-2 text-label2">
-            <DueText t={t} />
-            {(t.status === 'Progress' || t.status === 'Waiting') && <StatusLabel s={t.status} />}
-            {t.pic && <span className="max-w-48 truncate">{t.pic}</span>}
-            {t.priority === 'Low' && <span>Low</span>}
+        <div className="row-sep ml-1 flex min-w-0 flex-1 gap-4 border-b-[0.5px] border-sep py-[11px] pr-4">
+          <div className="min-w-0 flex-1">
+            <button type="button" className="block w-full text-left focus-visible:outline-none focus-visible:underline" tabIndex={0}>
+              <span className={cx('t-body lg:t-sub block', done || checking ? 'text-label2' : 'text-label')}>{t.title}</span>
+            </button>
+            {snippet && !done && <p className="t-sub lg:t-foot mt-0.5 truncate text-label2">{snippet}</p>}
+            {/* iPhone: semua info dalam satu baris */}
+            <Meta className="lg:hidden" items={[dueEl, statusEl, prioEl, picEl]} />
+            {/* Desktop: tanggal dan PIC pindah ke kolom kanan */}
+            <Meta className="hidden lg:flex" items={[statusEl, prioEl]} />
           </div>
+          {(dueEl || picEl) && (
+            <div className="t-foot hidden shrink-0 flex-col items-end gap-0.5 pt-px text-right text-label2 lg:flex">
+              {dueEl}
+              {picEl}
+            </div>
+          )}
         </div>
       </div>
 

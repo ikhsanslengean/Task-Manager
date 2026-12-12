@@ -135,14 +135,14 @@ export function TasksView({ tasks, workspace, onOpen, preset }: { tasks: Task[];
               big
               header={
                 <>
-                  <span className={g.tone === 'danger' ? 'text-ios-red-text' : g.tone === 'warn' ? 'text-ios-orange-text' : undefined}>{g.label}</span>
+                  <span className={g.tone === 'danger' ? 'text-ios-red-text' : undefined}>{g.label}</span>
                   <span className="t-sub font-normal text-label2 tabular-nums">{g.tasks.length}</span>
                 </>
               }
               footer={g.key === 'done' && g.tasks.length > 50 ? `Menampilkan 50 dari ${g.tasks.length}. Pakai pencarian untuk yang lebih lama.` : undefined}
             >
               {(g.key === 'done' ? g.tasks.slice(0, 50) : g.tasks).map((t) => (
-                <TaskRow key={t.id} t={t} onOpen={onOpen} />
+                <TaskRow key={t.id} t={t} onOpen={onOpen} hideDue={g.key === 'today' || g.key === 'tomorrow'} />
               ))}
             </Group>
           ))
